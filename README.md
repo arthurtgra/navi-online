@@ -11,9 +11,16 @@ frota de 5 navios: Porta-aviões (5), Encouraçado (4), Cruzador (3), Submarino 
 Os navios nunca saem do navegador de cada jogador: cada lado só publica seus tiros e as
 respostas aos tiros do outro (água / acerto / afundou). Tem também o modo treino contra o computador.
 
+## Onde jogar
+
+- **GitHub Pages:** https://arthurtgra.github.io/navi-online/ (branch `gh-pages`, cópia de `public/`).
+  As salas usam um broker MQTT público e gratuito (EMQX, com HiveMQ e Mosquitto de reserva).
+- **Cloudflare Workers:** `npm run deploy`. Lá as salas usam o Durable Object do próprio Worker.
+
 ## Estrutura
 
 - `public/index.html`: o jogo inteiro (HTML/CSS/JS, sem build)
+- `public/vendor/mqtt-5.17.0.min.js`: cliente MQTT (mqtt.js) usado fora do Cloudflare
 - `src/worker.js`: Worker do Cloudflare. Serve `public/` e abre `/ws/<CODIGO>` como sala (um Durable Object por código)
 - `wrangler.toml`: configuração do deploy
 

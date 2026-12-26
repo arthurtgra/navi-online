@@ -269,6 +269,61 @@ function wsTransport(code, onPeers, onConn) {
     close() { closed = true; clearInterval(ping); ws.close(); },
   };
 }
+// Sala por MQTT público (para hospedagem estática, como GitHub Pages).
+// Cada jogador publica seu estado retido em navi-online/v1/<SALA>/<pid>; quem chega depois recebe os retidos.
+function loadMqtt() {
+  if (window.mqtt) return Promise.resolve(window.mqtt);
+  return new Promise((ok, no) => {
+    const el = document.createElement('script');
+    el.src = 'vendor/mqtt-5.17.0.min.js';
+    el.onload = () => window.mqtt ? ok(window.mqtt) : no(new Error('mqtt'));
+    el.onerror = no;
+    document.head.appendChild(el);
+  });
+}
+function mqttTransport(code, onPeers, onConn, pid) {
+  const base = 'navi-online/v1/' + code + '/', mine = base + pid;
+  const custom = new URLSearchParams(location.search).get('broker');
+  const urls = custom ? [custom] : ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+  const states = new Map();
+  let cli = null, last = null, closed = false, ui = 0, beat = null;
+  const emit = () => onPeers([...states].map(([peer, s]) => ({ peer, s })));
+  const send = () => { if (cli && cli.connected && last) cli.publish(mine, JSON.stringify(last), { qos: 1, retain: true }); };
+  function connect(lib) {
+    if (closed) return;
+    let ever = false;
+    const c = cli = lib.connect(urls[ui], {
+      clientId: 'navi_' + pid + '_' + uid(), clean: true, keepalive: 30, reconnectPeriod: 2000, connectTimeout: 8000,
+      will: { topic: mine, payload: '', qos: 1, retain: true },
+    });
+    const giveUp = setTimeout(() => { if (!ever && !closed) { c.end(true); ui = (ui + 1) % urls.length; connect(lib); } }, 9000);
+    c.on('connect', () => {
+      ever = true; clearTimeout(giveUp);
+      states.clear(); emit();
+      c.subscribe(base + '+', { qos: 1 });
+      send(); onConn('on');
+    });
+    c.on('message', (topic, buf) => {
+      if (c !== cli || !topic.startsWith(base)) return;
+      const who = topic.slice(base.length), txt = buf.toString();
+      if (who === pid) { if (!txt) send(); return; }
+      if (!txt) states.delete(who);
+      else if (txt.length < 4096) { try { states.set(who, JSON.parse(txt)); } catch {} }
+      emit();
+    });
+    c.on('offline', () => c === cli && onConn('wait'));
+    c.on('close', () => c === cli && !closed && onConn('wait'));
+  }
+  loadMqtt().then(connect, () => onConn('off'));
+  beat = setInterval(send, 20000);
+  return {
+    set(s) { last = s; send(); },
+    close() {
+      closed = true; clearInterval(beat);
+      if (cli) { if (cli.connected) cli.publish(mine, '', { qos: 1, retain: true }, () => cli.end()); else cli.end(true); }
+    },
+  };
+}
 // Oponente local: fala o mesmo protocolo que um jogador remoto.
 function botTransport(onPeers, onConn) {
   const b = { v: 1, pid: 'bot', seed: 2, ep: 0, nm: 'Computador', rd: 1, op: null, sh: '', rs: '', sk: {}, fl: null };
@@ -313,7 +368,8 @@ function botTransport(onPeers, onConn) {
 
 // ---------- estado ----------
 let G = null, T = null, peers = [], conn = 'wait', sel = 0, horiz = true, hover = -1, lastSent = '';
-const mode = () => (window.claude && window.claude.use) ? 'claude' : /^https?:$/.test(location.protocol) ? 'ws' : 'none';
+const mode = () => (window.claude && window.claude.use) ? 'claude'
+  : (/\.workers\.dev$/.test(location.hostname) || new URLSearchParams(location.search).has('ws')) ? 'ws' : 'mqtt';
 
 function newGame(code, bot) {
   const saved = !bot && SS && store.get(SS, 'navi:g:' + code);
@@ -322,7 +378,8 @@ function newGame(code, bot) {
   sel = G.fleet.findIndex(p => !p); peers = []; lastSent = ''; conn = 'wait';
   const onPeers = list => { peers = list; tick(); };
   const onConn = c => { conn = c; render(); };
-  T = bot ? botTransport(onPeers, onConn) : mode() === 'claude' ? claudeTransport(code, onPeers, onConn) : mode() === 'ws' ? wsTransport(code, onPeers, onConn) : null;
+  const md = mode();
+  T = bot ? botTransport(onPeers, onConn) : md === 'claude' ? claudeTransport(code, onPeers, onConn) : md === 'ws' ? wsTransport(code, onPeers, onConn) : mqttTransport(code, onPeers, onConn, G.pid);
   if (!T) conn = 'off';
   if (!bot && location.hash !== '#' + code.toLowerCase()) location.hash = code.toLowerCase();
   $('lobby').classList.add('hidden'); $('game').classList.remove('hidden');
@@ -476,7 +533,7 @@ function render(ph) {
   const o = ph.o;
   $('gcode').textContent = G.bot ? 'treino' : G.code;
   $('invite').classList.toggle('hidden', !!G.bot);
-  $('invite').textContent = mode() === 'ws' ? 'Copiar convite' : 'Copiar código';
+  $('invite').textContent = mode() === 'claude' ? 'Copiar código' : 'Copiar convite';
   const c = $('conn');
   c.className = 'conn' + (conn === 'on' ? ' on' : '');
   c.textContent = G.bot ? 'contra o computador' : conn === 'on' ? 'conectado' : conn === 'off' ? 'sem conexão' : 'conectando…';
@@ -585,7 +642,7 @@ $('joincode').onkeydown = e => { if (e.key === 'Enter') $('join').click(); };
 $('bot').onclick = () => { saveName(); newGame('TREINO', true); };
 $('leave').onclick = leave;
 $('invite').onclick = async () => {
-  const text = mode() === 'ws' ? location.origin + location.pathname + '#' + G.code.toLowerCase() : G.code;
+  const text = mode() === 'claude' ? G.code : location.origin + location.pathname + location.search + '#' + G.code.toLowerCase();
   try { await navigator.clipboard.writeText(text); $('invite').textContent = 'Copiado!'; } catch { $('invite').textContent = text; }
   setTimeout(() => render(), 1600);
 };
