@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Navi Online</title>
+<meta name="claude:search" content="Batalha naval online para duas pessoas numa sala com código. Cada jogador esconde cinco navios num mar de 8 por 12 casas e depois os dois se alternam atirando em coordenadas até afundar a frota inteira do outro. Visual minimalista em gradiente de azul para rosa, com tabuleiros de vidro fosco, navios brancos e acertos em rosa; também dá para treinar contra o computador.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#fff;--mute:rgba(255,255,255,.72);--glass:rgba(255,255,255,.12);--glass2:rgba(255,255,255,.2);--edge:rgba(255,255,255,.28);--cell:rgba(255,255,255,.13);--ship:#fff;--hit:#ff2f7d;--sunk:#c2185b;--blue:#2347c8;--ok:#7cf0d0;--glow:#ffd1e6}
+*{box-sizing:border-box;min-width:0}
+html{min-height:100%;background:#2a3fbf}
+body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip;background:linear-gradient(155deg,#1c2f9e 0%,#3d5ff0 38%,#8f6ff0 66%,#f07ab8 100%) fixed}
+h1,h2{font-weight:300;line-height:1.05;margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(40px,7vw,56px)}
+h1 b{font-weight:600}
+h2{font-size:18px;font-weight:500;margin-bottom:10px;display:flex;align-items:baseline;gap:8px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.btn{min-height:46px;padding:0 22px;border-radius:999px;border:0;background:#fff;color:var(--blue);font-weight:600;transition:transform .15s,box-shadow .15s,opacity .15s;box-shadow:0 8px 24px rgba(20,20,80,.22)}
+.btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 12px 28px rgba(20,20,80,.3)}
+.btn.alt{background:transparent;color:#fff;border:1.5px solid var(--edge);box-shadow:none}
+.btn.alt:hover:not(:disabled){background:var(--glass)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:focus-visible,.cell:focus-visible,input:focus-visible,.chip:focus-visible{outline:2px solid #fff;outline-offset:3px}
+input{min-height:46px;font-size:16px;padding:0 18px;border-radius:999px;border:1.5px solid var(--edge);background:var(--glass);color:#fff}
+input::placeholder{color:rgba(255,255,255,.6)}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 18px 48px}
+.hidden{display:none!important}
+.glass{background:var(--glass);border:1px solid var(--edge);border-radius:22px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 20px 50px rgba(20,20,90,.18)}
+/* lobby */
+#lobby .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:48px;align-items:center;min-height:80vh}
+#lobby p.lead{color:var(--mute);font-size:18px;font-weight:300;max-width:42ch;margin:16px 0 28px}
+.form{display:grid;gap:12px;max-width:400px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row input{flex:1 1 140px}
+.note{color:var(--mute);font-size:14px}
+.err{color:var(--glow);font-size:14px;min-height:1.4em}
+.demo .board{transform:rotate(-2deg)}
+/* board */
+.board{display:grid;grid-template-columns:18px repeat(12,minmax(0,1fr));gap:3px;padding:14px;user-select:none;touch-action:manipulation;transition:box-shadow .3s,border-color .3s}
+.hd{font-size:11px;color:var(--mute);display:grid;place-items:center;font-weight:500}
+.cell{aspect-ratio:1;border:0;padding:0;border-radius:6px;background:var(--cell);position:relative;transition:background .15s}
+.vessel{position:relative;z-index:1;pointer-events:none;filter:drop-shadow(0 3px 5px rgba(25,25,110,.28))}
+.vessel svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.vessel .hl{fill:#fff}
+.vessel .br{fill:#dfe6ff}
+.vessel .tr{fill:#c4d0ff}
+.vessel .gn{fill:#aab8f5}
+.vessel .rw{stroke:#c4d0ff;stroke-width:3}
+.vessel .dl{stroke:#aab8f5;stroke-width:4;stroke-dasharray:14 12}
+.vessel.sunk .hl{fill:var(--sunk)}
+.vessel.sunk .br,.vessel.sunk .tr,.vessel.sunk .gn{fill:#e0528d}
+.vessel.sunk .rw,.vessel.sunk .dl{stroke:#e0528d}
+.vessel.ghost{opacity:.5;filter:none}
+.cell::after{z-index:2}
+.cell.prev{background:rgba(124,240,208,.75)}
+.cell.bad{background:rgba(255,47,125,.55)}
+.cell.miss::after{content:"";position:absolute;inset:40%;border-radius:50%;background:#fff;opacity:.75}
+.cell.hit::after{content:"";position:absolute;inset:24%;border-radius:50%;background:var(--hit);box-shadow:0 0 12px 3px rgba(255,47,125,.6)}
+.cell.ship.miss::after{display:none}
+.cell.pend::after{content:"";position:absolute;inset:28%;border-radius:50%;border:2px solid #fff;opacity:.8}
+.cell.last{outline:2px solid #fff;outline-offset:-1px}
+.fire .cell:not(.miss):not(.hit):not(.pend):hover{background:rgba(255,209,230,.6);cursor:crosshair}
+.pane.active .board{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.35),0 20px 60px rgba(240,122,184,.45)}
+@media (prefers-reduced-motion:no-preference){.cell.hit.last::after{animation:boom .55s ease-out}@keyframes boom{from{transform:scale(2.4);opacity:.1}}.cell.pend::after{animation:pulse 1s ease-in-out infinite alternate}@keyframes pulse{to{opacity:.25}}}
+/* game */
+.top{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:22px}
+.brand{font-weight:300;font-size:20px}.brand b{font-weight:600}
+.code{font-size:15px;color:var(--mute)}.code b{color:#fff;font-weight:600;letter-spacing:.18em;font-size:18px;margin-left:6px}
+.statusbox{padding:18px 22px;display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.status{font-size:clamp(20px,3.2vw,28px);font-weight:500;line-height:1.2}
+.status.go{color:#fff;text-shadow:0 0 24px rgba(255,209,230,.9)}
+.sub{color:var(--mute);margin-top:4px}
+.boards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:24px}
+.pane h2 span{font-size:14px;font-weight:400;color:var(--mute)}
+.pane h2 em{margin-left:auto;font-style:normal;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:#fff;color:var(--blue)}
+.fleet{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--edge);background:transparent;font-size:15px}
+.chip.on{background:#fff;color:var(--blue);border-color:#fff}
+.chip.on .pegs i{background:var(--blue)}
+.chip.done{opacity:.5}
+.chip.gone{text-decoration:line-through;opacity:.55}
+.pegs{display:flex;gap:2px}.pegs i{width:9px;height:9px;border-radius:2px;background:#fff}
+.chip.gone .pegs i{background:var(--hit)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.log{margin-top:12px;font-size:15px;color:var(--mute);min-height:1.5em}
+.log b{color:#fff;font-weight:600}
+.conn{font-size:13px;color:var(--mute)}
+.conn::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.5);margin-right:6px}
+.conn.on::before{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+@media(max-width:820px){#lobby .hero{grid-template-columns:minmax(0,1fr);min-height:0;gap:28px}.boards{grid-template-columns:minmax(0,1fr)}#lobby .demo{order:-1}.demo .board{transform:none}.board{padding:10px;gap:2px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section id="lobby">
+    <div class="hero">
+      <div>
+        <h1>Navi <b>Online</b></h1>
+        <p class="lead">Batalha naval para dois. Esconda seus cinco navios num mar de 8 × 12 e troque tiros por coordenadas até afundar a frota inteira do oponente.</p>
+        <div class="form">
+          <label class="note" for="nm">Seu nome</label>
+          <input id="nm" maxlength="16" placeholder="Capitão" autocomplete="nickname">
+          <button class="btn" id="create">Criar sala</button>
+          <div class="row">
+            <input id="joincode" maxlength="4" placeholder="Código da sala" autocapitalize="characters" autocomplete="off" aria-label="Código da sala">
+            <button class="btn alt" id="join">Entrar</button>
+          </div>
+          <button class="btn alt" id="bot">Treinar contra o computador</button>
+          <div class="err" id="lerr" role="alert"></div>
+        </div>
+      </div>
+      <div class="demo"><div class="board glass" id="demo" aria-hidden="true"></div></div>
+    </div>
+  </section>
+
+  <section id="game" class="hidden">
+    <div class="top">
+      <div class="row">
+        <div class="brand">Navi <b>Online</b></div>
+        <div class="code">Sala <b id="gcode">----</b></div>
+      </div>
+      <div class="row">
+        <span class="conn" id="conn">conectando…</span>
+        <claude-share></claude-share>
+        <button class="btn" id="invite">Copiar convite</button>
+        <button class="btn alt" id="leave">Sair</button>
+      </div>
+    </div>
+    <div class="statusbox glass">
+      <div>
+        <div class="status" id="status" aria-live="polite">Conectando…</div>
+        <div class="sub" id="sub"></div>
+      </div>
+      <div class="tools" id="endtools"></div>
+    </div>
+    <div class="boards">
+      <div class="pane" id="mypane">
+        <h2>Seu mar <span id="mytag"></span><em id="mybadge" class="hidden">vez do oponente</em></h2>
+        <div class="board glass" id="mine"></div>
+        <div id="setup">
+          <div class="fleet" id="chips"></div>
+          <div class="tools">
+            <button class="btn alt" id="rot">Girar (R)</button>
+            <button class="btn alt" id="rand">Aleatório</button>
+            <button class="btn alt" id="clear">Limpar</button>
+            <button class="btn" id="ready">Pronto!</button>
+          </div>
+        </div>
+        <div class="log" id="mylog"></div>
+      </div>
+      <div class="pane" id="oppane">
+        <h2>Mar inimigo <span id="optag"></span><em id="opbadge" class="hidden">sua vez</em></h2>
+        <div class="board glass" id="enemy"></div>
+        <div class="fleet" id="opchips"></div>
+        <div class="log" id="oplog"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+{
+const R = 8, C = 12, N = R * C, COLS = 'ABCDEFGHIJKL';
+const SHIPS = [['Porta-aviões', 5], ['Encouraçado', 4], ['Cruzador', 3], ['Submarino', 3], ['Destróier', 2]];
+const $ = id => document.getElementById(id);
+const rnd = n => Math.floor(Math.random() * n);
+const lbl = i => COLS[i % C] + (1 + Math.floor(i / C));
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
+// ---------- regras ----------
+const cellsOf = (p, k) => { const a = []; for (let j = 0; j < SHIPS[k][1]; j++) a.push(p.h ? p.r * C + p.c + j : (p.r + j) * C + p.c); return a; };
+const inside = (p, k) => { const L = SHIPS[k][1]; return Number.isInteger(p.r) && Number.isInteger(p.c) && p.r >= 0 && p.c >= 0 && (p.h ? p.c + L <= C && p.r < R : p.r + L <= R && p.c < C); };
+function fits(fleet, k, p) {
+  if (!inside(p, k)) return false;
+  const occ = new Set();
+  fleet.forEach((q, j) => {
+    if (q && j !== k) cellsOf(q, j).forEach(x => {
+      const r = Math.floor(x / C), c = x % C;
+      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+        const rr = r + dr, cc = c + dc;
+        if (rr >= 0 && rr < R && cc >= 0 && cc < C) occ.add(rr * C + cc);
+      }
+    });
+  });
+  return cellsOf(p, k).every(x => !occ.has(x));
+}
+function shipMap(fleet) { const m = new Array(N).fill(-1); fleet.forEach((q, k) => q && cellsOf(q, k).forEach(x => m[x] = k)); return m; }
+function randomFleet() {
+  for (;;) {
+    const f = [null, null, null, null, null]; let ok = true;
+    for (let k = 0; k < 5 && ok; k++) {
+      let t = 0, p;
+      do { p = { r: rnd(R), c: rnd(C), h: Math.random() < .5 }; } while (!fits(f, k, p) && ++t < 300);
+      if (t >= 300) ok = false; else f[k] = p;
+    }
+    if (ok) return f;
+  }
+}
+const enc = a => a.map(i => i.toString(36).padStart(2, '0')).join('');
+function dec(s) {
+  const a = []; if (typeof s !== 'string') return a;
+  for (let j = 0; j + 1 < s.length && a.length < N; j += 2) { const i = parseInt(s.slice(j, j + 2), 36); if (i >= 0 && i < N) a.push(i); }
+  return a;
+}
+const packP = p => [p.r, p.c, p.h ? 1 : 0];
+const unpackP = (a, k) => { if (!Array.isArray(a) || a.length !== 3) return null; const p = { r: a[0], c: a[1], h: a[2] === 1 }; return inside(p, k) ? p : null; };
+// Julga uma lista de tiros contra uma frota: uma letra por tiro (m água, h acerto, a–e afundou o navio k).
+function judge(fleet, shots) {
+  const m = shipMap(fleet), hits = [0, 0, 0, 0, 0], seen = new Set(); let rs = '';
+  for (const i of shots) {
+    if (seen.has(i)) { rs += 'm'; continue; }
+    seen.add(i);
+    const k = m[i];
+    if (k < 0) { rs += 'm'; continue; }
+    hits[k]++;
+    rs += hits[k] === SHIPS[k][1] ? 'abcde'[k] : 'h';
+  }
+  const sunk = {};
+  hits.forEach((h, k) => { if (h === SHIPS[k][1]) sunk[k] = packP(fleet[k]); });
+  return { rs, sunk, dead: Object.keys(sunk).length === 5, m };
+}
+const resultWord = (ch, mine) => ch === 'm' ? 'água' : ch === 'h' ? 'acertou!' : (ch >= 'a' && ch <= 'e') ? (mine ? 'afundou seu ' : 'afundou o ') + SHIPS['abcde'.indexOf(ch)][0] + '!' : '…';
+
+// ---------- armazenamento ----------
+const store = {
+  get(st, k) { try { return JSON.parse(st.getItem(k)); } catch { return null; } },
+  set(st, k, v) { try { st.setItem(k, JSON.stringify(v)); } catch {} },
+  del(st, k) { try { st.removeItem(k); } catch {} },
+};
+const LS = (() => { try { return localStorage; } catch { return null; } })();
+const SS = (() => { try { return sessionStorage; } catch { return null; } })();
+const uid = () => Math.random().toString(36).slice(2, 10);
+
+// ---------- transportes ----------
+// Cada transporte entrega a lista de outros participantes da sala: [{peer, s}], onde s é o estado publicado.
+function claudeTransport(code, onPeers, onConn) {
+  let room = null, last = null, closed = false;
+  (async () => {
+    const lobby = await window.claude.use('room');
+    if (closed) return;
+    if (!lobby) { onConn('off'); return; }
+    try { room = await lobby.join('navi-' + code); } catch (e) { onConn('off'); return; }
+    if (closed) { room.leave(); return; }
+    room.onConnection(c => onConn(c ? 'on' : 'wait'), () => onConn('off'));
+    room.onPeers(ch => onPeers(ch.peers.filter(p => !p.sameTab).map(p => ({ peer: p.peer, s: p.presence && p.presence.s }))), () => onConn('off'));
+    if (last) room.presence({ s: last }).catch(() => {});
+  })();
+  return {
+    set(s) { last = s; room && room.presence({ s }).catch(() => {}); },
+    close() { closed = true; room && room.leave(); },
+  };
+}
+function wsTransport(code, onPeers, onConn) {
+  let ws, last = null, closed = false, delay = 500;
+  const open = () => {
+    ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws/' + code);
+    ws.onopen = () => { delay = 500; onConn('on'); if (last) ws.send(JSON.stringify({ t: 'state', s: last })); };
+    ws.onmessage = e => { try { const m = JSON.parse(e.data); if (m.t === 'peers' && Array.isArray(m.list)) onPeers(m.list.map(x => ({ peer: x.id, s: x.s }))); } catch {} };
+    ws.onclose = () => { if (closed) return; onConn('wait'); setTimeout(open, delay); delay = Math.min(delay * 2, 8000); };
+  };
+  open();
+  const ping = setInterval(() => { if (ws.readyState === 1) ws.send('{"t":"ping"}'); }, 25000);
+  return {
+    set(s) { last = s; if (ws.readyState === 1) ws.send(JSON.stringify({ t: 'state', s })); },
+    close() { closed = true; clearInterval(ping); ws.close(); },
+  };
+}
+// Oponente local: fala o mesmo protocolo que um jogador remoto.
+function botTransport(onPeers, onConn) {
+  const b = { v: 1, pid: 'bot', seed: 2, ep: 0, nm: 'Computador', rd: 1, op: null, sh: '', rs: '', sk: {}, fl: null };
+  let fleet = randomFleet(), shots = [], my = null, tm = null, lastOut = '';
+  setTimeout(() => onConn('on'), 0);
+  function pick(myRs, mySunk) {
+    const shot = new Set(shots), sunkCells = new Set();
+    for (const k in mySunk) { const p = unpackP(mySunk[k], +k); if (p) cellsOf(p, +k).forEach(x => sunkCells.add(x)); }
+    const open = shots.filter((i, j) => myRs[j] && myRs[j] !== 'm' && !sunkCells.has(i));
+    const free = i => i >= 0 && i < N && !shot.has(i);
+    const nb = i => [i % C ? i - 1 : -1, i % C < C - 1 ? i + 1 : -1, i - C, i + C].filter(free);
+    let cand = [];
+    if (open.length > 1) {
+      const sameRow = open.every(i => Math.floor(i / C) === Math.floor(open[0] / C));
+      const sameCol = open.every(i => i % C === open[0] % C);
+      if (sameRow || sameCol) {
+        const st = sameRow ? 1 : C, lo = Math.min(...open), hi = Math.max(...open);
+        cand = [lo - st, hi + st].filter(i => free(i) && (!sameRow || Math.floor(i / C) === Math.floor(lo / C)));
+      }
+    }
+    if (!cand.length) open.forEach(i => cand.push(...nb(i)));
+    if (!cand.length) for (let i = 0; i < N; i++) if (free(i) && (Math.floor(i / C) + i % C) % 2 === 0) cand.push(i);
+    if (!cand.length) for (let i = 0; i < N; i++) if (free(i)) cand.push(i);
+    return cand[rnd(cand.length)];
+  }
+  function step() {
+    if (!my) return;
+    if (my.ep !== b.ep) { b.ep = my.ep; fleet = randomFleet(); shots = []; clearTimeout(tm); tm = null; }
+    const myShots = dec(my.sh), j = judge(fleet, myShots), myRs = typeof my.rs === 'string' ? my.rs : '';
+    const botFirst = b.ep % 2 === 1;
+    const won = new Set(myRs.slice(0, shots.length).replace(/[^a-e]/g, '')).size === 5;
+    Object.assign(b, { op: my.pid, sh: enc(shots), rs: j.rs, sk: j.sunk, fl: (j.dead || won) ? fleet.map(packP) : null });
+    const out = JSON.stringify(b);
+    if (out !== lastOut) { lastOut = out; const copy = JSON.parse(out); setTimeout(() => onPeers([{ peer: 'bot', s: copy }]), 0); }
+    if (j.dead || won || !my.rd || tm) return;
+    const n = shots.length, m = myShots.length;
+    const turn = botFirst ? n === m : n < m;
+    if (turn && myRs.length >= n) tm = setTimeout(() => { tm = null; shots.push(pick(myRs, my.sk || {})); step(); }, 650);
+  }
+  return { set(s) { my = s; step(); }, close() { clearTimeout(tm); my = null; } };
+}
+
+// ---------- estado ----------
+let G = null, T = null, peers = [], conn = 'wait', sel = 0, horiz = true, hover = -1, lastSent = '';
+const mode = () => (window.claude && window.claude.use) ? 'claude' : /^https?:$/.test(location.protocol) ? 'ws' : 'none';
+
+function newGame(code, bot) {
+  const saved = !bot && SS && store.get(SS, 'navi:g:' + code);
+  G = saved && saved.code === code ? saved : { code, bot, pid: uid(), seed: Math.random(), ep: 0, fleet: [null, null, null, null, null], rd: 0, shots: [], op: null };
+  G.nm = ($('nm').value.trim() || 'Capitão').slice(0, 16);
+  sel = G.fleet.findIndex(p => !p); peers = []; lastSent = ''; conn = 'wait';
+  const onPeers = list => { peers = list; tick(); };
+  const onConn = c => { conn = c; render(); };
+  T = bot ? botTransport(onPeers, onConn) : mode() === 'claude' ? claudeTransport(code, onPeers, onConn) : mode() === 'ws' ? wsTransport(code, onPeers, onConn) : null;
+  if (!T) conn = 'off';
+  if (!bot && location.hash !== '#' + code.toLowerCase()) location.hash = code.toLowerCase();
+  $('lobby').classList.add('hidden'); $('game').classList.remove('hidden');
+  tick();
+}
+function leave() {
+  T && T.close(); T = null;
+  if (G && !G.bot) store.del(SS, 'navi:g:' + G.code);
+  G = null; peers = [];
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  $('game').classList.add('hidden'); $('lobby').classList.remove('hidden');
+}
+
+function opp() {
+  const list = peers.map(p => p.s).filter(s => s && typeof s === 'object' && s.v === 1 && typeof s.pid === 'string' && s.pid !== G.pid && Number.isInteger(s.ep));
+  if (G.op) return list.find(s => s.pid === G.op) || null;
+  const free = list.filter(s => !s.op || s.op === G.pid).sort((a, b) => (b.op === G.pid) - (a.op === G.pid) || (a.pid < b.pid ? -1 : 1));
+  return free[0] || null;
+}
+const complete = () => G.fleet.every(Boolean);
+
+// Fase da partida, calculada só a partir do meu estado e do estado publicado pelo oponente.
+function phase() {
+  const o = opp();
+  if (!o) return { p: 'wait' };
+  if (o.ep !== G.ep) return { p: o.ep > G.ep ? 'askRematch' : 'waitRematch', o };
+  if (!(G.rd && o.rd === 1)) return { p: 'setup', o };
+  const first = ((G.seed < o.seed) || (G.seed === o.seed && G.pid < o.pid)) !== (G.ep % 2 === 1);
+  const n = G.shots.length;
+  const theirShots = dec(o.sh).slice(0, first ? n : n + 1);
+  const mine = judge(G.fleet, theirShots);
+  const myRs = (typeof o.rs === 'string' ? o.rs : '').slice(0, n).replace(/[^mha-e]/g, 'm');
+  const won = new Set(myRs.replace(/[^a-e]/g, '')).size === 5;
+  const base = { o, first, theirShots, mine, myRs };
+  if (mine.dead || won) return { ...base, p: 'over', won: won && !mine.dead };
+  const turn = first ? n === theirShots.length : n < theirShots.length;
+  return { ...base, p: 'battle', turn: turn && myRs.length >= n };
+}
+
+function publish(ph) {
+  if (!G) return;
+  const o = ph.o;
+  let rs = '', sk = {}, fl = null;
+  if (o && o.ep === G.ep && G.rd && ph.theirShots) {
+    rs = ph.mine.rs; sk = ph.mine.sunk;
+    if (ph.p === 'over') fl = G.fleet.map(packP);
+  }
+  const s = { v: 1, pid: G.pid, seed: G.seed, ep: G.ep, nm: G.nm, rd: G.rd, op: G.op, sh: enc(G.shots), rs, sk, fl };
+  const out = JSON.stringify(s);
+  if (!G.bot) store.set(SS, 'navi:g:' + G.code, G);
+  if (out === lastSent) return;
+  lastSent = out;
+  T && T.set(s);
+}
+function tick() {
+  if (!G) return;
+  let ph = phase();
+  if (!G.op && ph.o && G.rd && ph.o.rd === 1 && ph.o.ep === G.ep) { G.op = ph.o.pid; ph = phase(); }
+  publish(ph);
+  render(ph);
+}
+
+// ---------- ações ----------
+function anchor(i, k, h) {
+  const L = SHIPS[k][1]; let r = Math.floor(i / C), c = i % C;
+  if (h) c = Math.min(c, C - L); else r = Math.min(r, R - L);
+  return { r, c, h };
+}
+function clickMine(i) {
+  if (!G || G.rd) return;
+  const m = shipMap(G.fleet);
+  if (m[i] >= 0) { sel = m[i]; horiz = G.fleet[sel].h; G.fleet[sel] = null; tick(); return; }
+  if (sel < 0 || G.fleet[sel]) return;
+  const p = anchor(i, sel, horiz);
+  if (!fits(G.fleet, sel, p)) return;
+  G.fleet[sel] = p;
+  sel = G.fleet.findIndex(q => !q);
+  tick();
+}
+function fire(i) {
+  const ph = phase();
+  if (ph.p !== 'battle' || !ph.turn || G.shots.includes(i)) return;
+  G.shots.push(i);
+  tick();
+}
+function rotate() {
+  if (!G || G.rd) return;
+  horiz = !horiz; render();
+}
+function rematch(accept) {
+  const o = opp();
+  G.ep = accept && o ? o.ep : G.ep + 1;
+  G.rd = 0; G.shots = [];
+  sel = G.fleet.findIndex(q => !q);
+  tick();
+}
+
+// ---------- desenho ----------
+// Desenho de cada navio na horizontal, proa à direita; W = comprimento em unidades (100 por casa).
+function shipSVG(k, h) {
+  const L = SHIPS[k][1], W = L * 100;
+  const hull = k === 3
+    ? `<path class="hl" d="M12 50 Q12 24 40 24 L${W - 70} 24 Q${W - 10} 27 ${W - 8} 50 Q${W - 10} 73 ${W - 70} 76 L40 76 Q12 76 12 50Z"/>`
+    : `<path class="hl" d="M8 50 Q8 14 34 12 L${W - 80} 12 Q${W - 18} 16 ${W - 4} 50 Q${W - 18} 84 ${W - 80} 88 L34 88 Q8 86 8 50Z"/>`;
+  let d = '';
+  const turret = (x, dir = 1) => `<rect class="gn" x="${dir > 0 ? x : x - 46}" y="46" width="46" height="8" rx="4"/><circle class="tr" cx="${x}" cy="50" r="16"/>`;
+  if (k === 0) d = `<line class="rw" x1="40" y1="40" x2="${W - 90}" y2="40"/><line class="rw" x1="40" y1="60" x2="${W - 90}" y2="60"/><line class="dl" x1="50" y1="50" x2="${W - 100}" y2="50"/><rect class="br" x="${W / 2 + 40}" y="20" width="70" height="20" rx="6"/>`;
+  if (k === 1) d = turret(W - 110) + turret(110, -1) + `<rect class="br" x="${W / 2 - 55}" y="30" width="110" height="40" rx="12"/><circle class="tr" cx="${W / 2 - 18}" cy="50" r="7"/>`;
+  if (k === 2) d = turret(W - 100) + `<rect class="br" x="${W / 2 - 70}" y="31" width="90" height="38" rx="12"/><rect class="br" x="60" y="38" width="50" height="24" rx="8"/>`;
+  if (k === 3) d = `<rect class="br" x="${W / 2 - 40}" y="38" width="70" height="24" rx="12"/><line class="dl" x1="${W / 2 + 30}" y1="50" x2="${W / 2 + 70}" y2="50"/><circle class="tr" cx="${W - 60}" cy="50" r="5"/>`;
+  if (k === 4) d = turret(W - 80) + `<rect class="br" x="40" y="32" width="70" height="36" rx="12"/>`;
+  const g = `<g>${hull}${d}</g>`;
+  return h
+    ? `<svg viewBox="0 0 ${W} 100" preserveAspectRatio="none">${g}</svg>`
+    : `<svg viewBox="0 0 100 ${W}" preserveAspectRatio="none"><g transform="translate(100 0) rotate(90)">${g}</g></svg>`;
+}
+function boardHTML(cls, vessels) {
+  const at = (r, c) => `style="grid-area:${r + 1}/${c + 1}"`;
+  let h = `<div ${at(0, 0)}></div>`;
+  for (let c = 0; c < C; c++) h += `<div class="hd" ${at(0, c + 1)}>${COLS[c]}</div>`;
+  for (let r = 0; r < R; r++) {
+    h += `<div class="hd" ${at(r + 1, 0)}>${r + 1}</div>`;
+    for (let c = 0; c < C; c++) { const i = r * C + c; h += `<button class="cell ${cls[i] || ''}" data-i="${i}" aria-label="${lbl(i)}" ${at(r + 1, c + 1)}></button>`; }
+  }
+  for (const v of vessels || []) {
+    const L = SHIPS[v.k][1], p = v.p;
+    h += `<div class="vessel ${v.x || ''}" style="grid-area:${p.r + 2}/${p.c + 2}/span ${p.h ? 1 : L}/span ${p.h ? L : 1}">${shipSVG(v.k, p.h)}</div>`;
+  }
+  return h;
+}
+function paintShip(cls, vessels, p, k, extra) {
+  cellsOf(p, k).forEach(x => cls[x] += ' ship');
+  vessels.push({ p, k, x: extra || '' });
+}
+function preview() {
+  const cells = $('mine').querySelectorAll('.cell');
+  cells.forEach(b => b.classList.remove('prev', 'bad'));
+  if (!G || G.rd || sel < 0 || G.fleet[sel] || hover < 0) return;
+  const p = anchor(hover, sel, horiz), ok = fits(G.fleet, sel, p);
+  cellsOf(p, sel).forEach(x => cells[x] && cells[x].classList.add(ok ? 'prev' : 'bad'));
+}
+function chipsHTML(gone, clickable) {
+  return SHIPS.map(([n, L], k) => {
+    const st = gone ? (gone.has(k) ? 'gone' : '') : (k === sel && !G.rd ? 'on' : G.fleet[k] ? 'done' : '');
+    return `<${clickable ? 'button' : 'div'} class="chip ${st}" data-k="${k}"><span class="pegs">${'<i></i>'.repeat(L)}</span>${n}</${clickable ? 'button' : 'div'}>`;
+  }).join('');
+}
+function render(ph) {
+  if (!G) return;
+  ph = ph || phase();
+  const o = ph.o;
+  $('gcode').textContent = G.bot ? 'treino' : G.code;
+  $('invite').classList.toggle('hidden', !!G.bot);
+  $('invite').textContent = mode() === 'ws' ? 'Copiar convite' : 'Copiar código';
+  const c = $('conn');
+  c.className = 'conn' + (conn === 'on' ? ' on' : '');
+  c.textContent = G.bot ? 'contra o computador' : conn === 'on' ? 'conectado' : conn === 'off' ? 'sem conexão' : 'conectando…';
+  $('mytag').textContent = G.nm;
+  $('optag').textContent = o ? (typeof o.nm === 'string' ? o.nm.slice(0, 16) : 'Oponente') : '';
+
+  // meu mar
+  const mc = new Array(N).fill(''), mv = [];
+  G.fleet.forEach((p, k) => p && paintShip(mc, mv, p, k, ph.mine && ph.mine.sunk[k] ? 'sunk' : ''));
+  if (ph.theirShots) ph.theirShots.forEach((i, j) => { mc[i] += ph.mine.m[i] >= 0 ? ' hit' : ' miss'; if (j === ph.theirShots.length - 1) mc[i] += ' last'; });
+  $('mine').innerHTML = boardHTML(mc, mv);
+  $('mine').classList.toggle('placing', !G.rd);
+  preview();
+
+  // mar inimigo
+  const ec = new Array(N).fill(''), ev = [];
+  const sunkSet = new Set();
+  if (o && o.ep === G.ep) {
+    const reveal = ph.p === 'over' && Array.isArray(o.fl) ? o.fl : null;
+    if (reveal) reveal.forEach((a, k) => { const p = unpackP(a, k); if (p) paintShip(ec, ev, p, k, 'ghost'); });
+    const sk = o.sk && typeof o.sk === 'object' ? o.sk : {};
+    for (let k = 0; k < 5; k++) { const p = unpackP(sk[k], k); if (p && ph.myRs && ph.myRs.includes('abcde'[k])) { const g = ev.findIndex(v => v.k === k); if (g >= 0) ev.splice(g, 1); paintShip(ec, ev, p, k, 'sunk'); sunkSet.add(k); } }
+  }
+  G.shots.forEach((i, j) => {
+    const ch = ph.myRs ? ph.myRs[j] : undefined;
+    ec[i] += ch === undefined ? ' pend' : ch === 'm' ? ' miss' : ' hit';
+    if (j === G.shots.length - 1) ec[i] += ' last';
+  });
+  $('enemy').innerHTML = boardHTML(ec, ev);
+  $('enemy').classList.toggle('fire', ph.p === 'battle' && !!ph.turn);
+  const myTurn = ph.p === 'battle' && !!ph.turn, theirTurn = ph.p === 'battle' && !ph.turn;
+  $('oppane').classList.toggle('active', myTurn); $('opbadge').classList.toggle('hidden', !myTurn);
+  $('mypane').classList.toggle('active', theirTurn); $('mybadge').classList.toggle('hidden', !theirTurn);
+
+  // setup
+  const setup = !G.rd || ph.p === 'setup' || ph.p === 'wait';
+  $('setup').classList.toggle('hidden', !setup || ph.p === 'battle' || ph.p === 'over');
+  $('chips').innerHTML = chipsHTML(null, true);
+  ['rot', 'rand', 'clear'].forEach(id => $(id).disabled = !!G.rd);
+  $('rot').textContent = horiz ? 'Girar (R) — horizontal' : 'Girar (R) — vertical';
+  $('ready').disabled = !complete();
+  $('ready').textContent = G.rd ? 'Mudar posições' : 'Pronto!';
+  $('opchips').innerHTML = (ph.p === 'battle' || ph.p === 'over') ? chipsHTML(sunkSet, false) : '';
+
+  // logs
+  let mylog = '', oplog = '';
+  if (ph.theirShots && ph.theirShots.length) { const i = ph.theirShots.at(-1); oplog = ''; mylog = `Oponente atirou em <b>${lbl(i)}</b>: ${esc(resultWord(ph.mine.rs.at(-1), true))}`; }
+  if (G.shots.length && ph.myRs !== undefined) { const j = G.shots.length - 1; oplog = `Você atirou em <b>${lbl(G.shots[j])}</b>: ${esc(resultWord(ph.myRs[j], false))}`; }
+  $('mylog').innerHTML = mylog; $('oplog').innerHTML = oplog;
+
+  // status
+  const st = $('status'), sub = $('sub'), et = $('endtools');
+  st.classList.remove('go'); et.innerHTML = ''; sub.textContent = '';
+  if (ph.p === 'wait') {
+    st.textContent = G.bot ? 'Preparando o computador…' : conn === 'off' ? 'Multiplayer indisponível aqui' : 'Aguardando oponente';
+    sub.textContent = conn === 'off'
+      ? 'Esta visualização não conecta à sala. Você ainda pode treinar contra o computador.'
+      : G.bot ? '' : mode() === 'claude'
+        ? `Compartilhe esta página com seu oponente e passe o código ${G.code}. Enquanto isso, posicione sua frota.`
+        : `Envie o convite (ou o código ${G.code}) para seu oponente. Enquanto isso, posicione sua frota.`;
+  } else if (ph.p === 'setup') {
+    const oR = o.rd === 1;
+    st.textContent = G.rd ? 'Frota pronta. Aguardando oponente…' : 'Posicione sua frota';
+    sub.textContent = G.rd ? 'Você ainda pode mudar as posições até o oponente confirmar.' : oR ? 'O oponente já está pronto.' : 'Toque num navio da lista e depois no mar. Os navios não podem se encostar. Toque num navio posicionado para movê-lo.';
+  } else if (ph.p === 'askRematch') {
+    st.textContent = 'O oponente quer revanche';
+    et.innerHTML = '<button class="btn" id="acc">Aceitar revanche</button>';
+  } else if (ph.p === 'waitRematch') {
+    st.textContent = 'Revanche pedida. Aguardando oponente…';
+  } else if (ph.p === 'battle') {
+    st.textContent = ph.turn ? 'Sua vez: escolha uma coordenada no mar inimigo' : 'Vez do oponente…';
+    if (ph.turn) st.classList.add('go');
+    sub.textContent = `${ph.first ? 'Você começou' : 'O oponente começou'} · seus tiros: ${G.shots.length} · navios inimigos afundados: ${sunkSet.size}/5`;
+  } else if (ph.p === 'over') {
+    st.textContent = ph.won ? 'Vitória! Frota inimiga afundada.' : 'Derrota. Sua frota foi afundada.';
+    if (ph.won) st.classList.add('go');
+    sub.textContent = `Partida decidida em ${G.shots.length} tiros seus.`;
+    et.innerHTML = '<button class="btn" id="again">Revanche</button>';
+  }
+  $('acc') && ($('acc').onclick = () => rematch(true));
+  $('again') && ($('again').onclick = () => rematch(false));
+}
+
+// ---------- demo do lobby ----------
+{
+  const f = [{ r: 1, c: 1, h: true }, { r: 3, c: 10, h: false }, { r: 4, c: 3, h: true }, { r: 0, c: 8, h: true }, { r: 6, c: 0, h: true }];
+  const cls = new Array(N).fill(''), vs = [];
+  f.forEach((p, k) => paintShip(cls, vs, p, k, k === 4 ? 'sunk' : ''));
+  [14, 15, 51, 52, 53, 33, 50, 88, 2, 61, 80, 81].forEach(i => cls[i] += shipMap(f)[i] >= 0 ? ' hit' : ' miss');
+  $('demo').innerHTML = boardHTML(cls, vs);
+  $('demo').querySelectorAll('button').forEach(b => b.tabIndex = -1);
+}
+
+// ---------- eventos ----------
+const codeOk = s => /^[A-Z]{4}$/.test(s);
+const newCode = () => { const A = 'ABCDEFGHJKMNPQRSTUVWXYZ'; let s = ''; for (let j = 0; j < 4; j++) s += A[rnd(A.length)]; return s; };
+const saveName = () => store.set(LS, 'navi:name', $('nm').value.trim());
+$('nm').value = store.get(LS, 'navi:name') || '';
+$('create').onclick = () => { saveName(); newGame(newCode(), false); };
+$('join').onclick = () => {
+  const s = $('joincode').value.trim().toUpperCase();
+  if (!codeOk(s)) { $('lerr').textContent = 'O código tem 4 letras.'; return; }
+  $('lerr').textContent = ''; saveName(); newGame(s, false);
+};
+$('joincode').onkeydown = e => { if (e.key === 'Enter') $('join').click(); };
+$('bot').onclick = () => { saveName(); newGame('TREINO', true); };
+$('leave').onclick = leave;
+$('invite').onclick = async () => {
+  const text = mode() === 'ws' ? location.origin + location.pathname + '#' + G.code.toLowerCase() : G.code;
+  try { await navigator.clipboard.writeText(text); $('invite').textContent = 'Copiado!'; } catch { $('invite').textContent = text; }
+  setTimeout(() => render(), 1600);
+};
+$('mine').addEventListener('click', e => { const b = e.target.closest('.cell'); if (b) clickMine(+b.dataset.i); });
+$('mine').addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const b = e.target.closest('.cell'); const i = b ? +b.dataset.i : -1; if (i !== hover) { hover = i; preview(); } });
+$('mine').addEventListener('pointerleave', () => { if (hover >= 0) { hover = -1; preview(); } });
+$('enemy').addEventListener('click', e => { const b = e.target.closest('.cell'); if (b) fire(+b.dataset.i); });
+$('chips').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b || G.rd) return;
+  const k = +b.dataset.k;
+  if (G.fleet[k]) { horiz = G.fleet[k].h; G.fleet[k] = null; }
+  sel = k; tick();
+});
+$('rot').onclick = rotate;
+$('rand').onclick = () => { G.fleet = randomFleet(); sel = -1; tick(); };
+$('clear').onclick = () => { G.fleet = [null, null, null, null, null]; sel = 0; tick(); };
+$('ready').onclick = () => { if (!complete()) return; G.rd = G.rd ? 0 : 1; if (!G.rd) sel = -1; tick(); };
+addEventListener('keydown', e => { if ((e.key === 'r' || e.key === 'R') && G && e.target.tagName !== 'INPUT') rotate(); });
+
+// ---------- início ----------
+const hot = window.claude && window.claude.hot;
+hot && hot.snapshot(() => ({ code: G && !G.bot ? G.code : null }));
+function start(d) {
+  const h = location.hash.slice(1).toUpperCase();
+  const code = codeOk(h) ? h : d && codeOk(d.code || '') ? d.code : null;
+  if (code) newGame(code, false);
+}
+hot && hot.ready ? hot.ready(start) : start((hot && hot.data) || {});
+}
+</script>
+</body>
+</html>
