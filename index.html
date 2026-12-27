@@ -290,13 +290,7 @@ function fits(fleet, k, p) {
   if (!inside(p, k)) return false;
   const occ = new Set();
   fleet.forEach((q, j) => {
-    if (q && j !== k) cellsOf(q, j).forEach(x => {
-      const r = Math.floor(x / C), c = x % C;
-      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
-        const rr = r + dr, cc = c + dc;
-        if (rr >= 0 && rr < R && cc >= 0 && cc < C) occ.add(rr * C + cc);
-      }
-    });
+    if (q && j !== k) cellsOf(q, j).forEach(x => occ.add(x));
   });
   return cellsOf(p, k).every(x => !occ.has(x));
 }
@@ -932,7 +926,7 @@ function render(ph) {
     const oR = o.rd === 1;
     st.textContent = ph.mismatch ? 'Ajustando o tamanho do mar…' : G.rd ? `Frota pronta. Aguardando ${opN}…` : 'Posicione sua frota';
     sub.textContent = G.rd ? `Você ainda pode mudar as posições até ${opN} confirmar.`
-      : (oR ? `${opN} já está pronto. ` : '') + 'Escolha um navio na lista e toque no mar. Segure e arraste para mover; toque para girar. Os navios não podem se encostar.';
+      : (oR ? `${opN} já está pronto. ` : '') + 'Escolha um navio na lista e toque no mar. Segure e arraste para mover; toque para girar. Os navios podem ficar lado a lado, só não um em cima do outro.';
   } else if (ph.p === 'askRematch') {
     st.textContent = `${opN} quer revanche`;
     et.innerHTML = '<button class="btn" id="acc">Aceitar revanche</button>';
@@ -1086,7 +1080,7 @@ drawMode();
 const RULES = `
 <h3>Básico</h3>
 <ul>
-<li>Cada um esconde 5 navios (5, 4, 3, 3 e 2 casas). Eles não podem se encostar, nem na diagonal.</li>
+<li>Cada um esconde 5 navios (5, 4, 3, 3 e 2 casas). Podem ficar lado a lado, mas não um em cima do outro.</li>
 <li>Na sua vez, toque num quadrado do mar inimigo. <b>Água (×)</b>: a vez passa. <b>Acerto (●)</b>: você joga de novo.</li>
 <li>O navio afunda quando todas as casas dele são atingidas. Vence quem afundar a frota inteira.</li>
 <li>Uma <b>vez</b> é cada vez que o turno chega até você. Tiros extras por acerto não contam como vez nova.</li>
