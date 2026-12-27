@@ -13,7 +13,7 @@ respostas aos tiros do outro (água / acerto / afundou). Tem também o modo trei
 
 ## Regras
 
-- Cada um esconde 5 navios (5, 4, 3, 3 e 2 casas), sem encostar nem na diagonal.
+- Cada um esconde 5 navios (5, 4, 3, 3 e 2 casas), podendo ficar lado a lado (só não sobrepostos).
 - Água passa a vez; acerto dá outro tiro. Uma **vez** é cada vez que o turno chega até você.
 - **Modo Normal:** radar 3 × 3 carrega na sua 5ª e 10ª vez (máx. 2). Não gasta o tiro.
 - **Modo Especial:** poderes a partir da sua 3ª vez, um poder por vez.
