@@ -53,7 +53,8 @@ input::placeholder{color:rgba(255,255,255,.6)}
 .vessel.sunk .hl{fill:var(--sunk)}
 .vessel.sunk .br,.vessel.sunk .tr,.vessel.sunk .gn{fill:#e0528d}
 .vessel.sunk .rw,.vessel.sunk .dl{stroke:#e0528d}
-.vessel.ghost{opacity:.5;filter:none}
+.vessel.ghost{opacity:.95;filter:drop-shadow(0 0 6px rgba(255,214,102,.9))}
+.vessel.ghost svg{outline:2px dashed #ffd666;outline-offset:-3px;border-radius:999px}
 .cell::after{z-index:2}
 .cell.prev{background:rgba(124,240,208,.75)}
 .cell.bad{background:rgba(255,47,125,.55)}
@@ -71,8 +72,16 @@ input::placeholder{color:rgba(255,255,255,.6)}
 /* game */
 .top{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:22px}
 .brand{font-weight:300;font-size:20px}.brand b{font-weight:600}
-.code{font-size:15px;color:var(--mute)}.code b{color:#fff;font-weight:600;letter-spacing:.18em;font-size:18px;margin-left:6px}
+.code{font-size:15px;color:var(--mute)}
+#codebtn{display:inline-flex;align-items:center;gap:10px;padding:6px 8px 6px 16px;border-radius:16px;border:1.5px solid rgba(255,255,255,.55);background:rgba(255,255,255,.14);color:#fff;font:inherit;cursor:pointer;box-shadow:0 0 0 4px rgba(255,255,255,.08)}
+#codebtn span{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+#codebtn b{font-size:26px;font-weight:700;letter-spacing:.22em;padding:2px 6px 2px 12px;border-radius:11px;background:#fff;color:var(--blue)}
+#codebtn.ok b{background:var(--ok);color:#0b3a4a}
 .statusbox{padding:10px 18px;border-radius:18px;display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:space-between;position:sticky;top:10px;z-index:5;transition:background .3s,color .3s,box-shadow .3s}
+.left{margin-left:auto;display:grid;gap:3px;justify-items:end;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;opacity:.9}
+.left .row{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.left .sp{display:flex;gap:2px}.left .sp i{width:8px;height:8px;border-radius:2px;background:currentColor}
+.left .sp.gone{opacity:.3}.left .sp.gone i{background:var(--hit)}
 .statusbox.mine{background:#fff;color:var(--blue);border-color:#fff;box-shadow:0 0 0 5px rgba(255,255,255,.35),0 24px 60px rgba(240,122,184,.6)}
 .statusbox.mine .sub{color:#4b5fc8}
 .statusbox.theirs{background:rgba(18,26,100,.38)}
@@ -168,7 +177,10 @@ input::placeholder{color:rgba(255,255,255,.6)}
 .top{flex-wrap:nowrap;margin-bottom:8px}.top>.row:first-child{flex-wrap:nowrap}.top .btn{min-height:34px;padding:0 11px;font-size:13px}
 .conn{font-size:0}.conn::before{margin:0}.code{font-size:12px}.code b{font-size:14px;margin-left:3px}#gsize{display:none}
 .boards.battle #opchips,.pane h2 em{display:none}
-.board{max-width:min(100%,calc((100dvh - 345px) / 2 * var(--ar,1.6)))}.powers{flex-wrap:nowrap;overflow-x:auto;gap:5px;margin-top:6px;scrollbar-width:none}.pw{min-height:32px;padding:0 10px;font-size:12.5px;white-space:nowrap;flex:none;gap:5px}.pw small{display:none}.pw .dish{width:12px;height:12px}.top .btn{min-height:38px;padding:0 14px;font-size:14px}.top .row{gap:6px}.top{margin-bottom:14px}#lobby .hero{grid-template-columns:minmax(0,1fr);min-height:0;gap:28px}.boards{grid-template-columns:minmax(0,1fr)}#lobby .demo{order:-1}.demo .board{transform:none}.board{padding:10px;gap:2px}}
+.board{max-width:min(100%,calc((100dvh - 345px) / 2 * var(--ar,1.6)))}.powers{flex-wrap:nowrap;overflow-x:auto;gap:5px;margin-top:6px;scrollbar-width:none}.pw{min-height:32px;padding:0 10px;font-size:12.5px;white-space:nowrap;flex:none;gap:5px}.pw small{display:none}.pw .dish{width:12px;height:12px}.top{flex-direction:column;align-items:stretch;gap:8px;margin-bottom:10px}.top>.row{flex-wrap:nowrap;gap:5px}
+.top>.row:last-child{overflow-x:auto;scrollbar-width:none}.top>.row:last-child .btn{flex:1 0 auto;min-height:34px;padding:0 9px;font-size:12.5px;white-space:nowrap}
+#codebtn{width:100%;justify-content:center}#codebtn b{font-size:24px}
+.left{position:absolute;top:8px;right:12px;font-size:9.5px}.left .sp i{width:6px;height:6px}.left .row{gap:4px;flex-wrap:nowrap}#lobby .hero{grid-template-columns:minmax(0,1fr);min-height:0;gap:28px}.boards{grid-template-columns:minmax(0,1fr)}#lobby .demo{order:-1}.demo .board{transform:none}.board{padding:10px;gap:2px}}
 </style>
 </head>
 <body>
@@ -210,7 +222,7 @@ input::placeholder{color:rgba(255,255,255,.6)}
     <div class="top">
       <div class="row">
         <div class="brand">Navi <b>Online</b></div>
-        <div class="code">Sala <b id="gcode">----</b></div>
+        <button class="code" id="codebtn" title="Copiar código"><span>Sala</span><b id="gcode">----</b></button>
         <div class="code" id="gsize"></div>
       </div>
       <div class="row">
@@ -229,6 +241,7 @@ input::placeholder{color:rgba(255,255,255,.6)}
         <div class="status" id="status" aria-live="polite">Conectando…</div>
         <div class="sub" id="sub"></div>
       </div>
+      <div class="left hidden" id="left" aria-label="Navios inimigos que faltam"></div>
       <div class="tools" id="endtools"></div>
     </div>
     <div class="boards">
@@ -401,18 +414,34 @@ const sfx = (() => {
         out.connect(comp); comp.connect(ac.destination);
       } catch { ac = null; }
     }
-    if (ac && ac.state === 'suspended') ac.resume().catch(() => {});
+    if (ac && ac.state === 'closed') { ac = null; return ctx(); }
+    if (ac && ac.state !== 'running') ac.resume().catch(() => {});
     return ac;
   };
+  // iPhone: no modo silencioso o Web Audio fica mudo, a menos que a sessão seja de "reprodução".
+  let primed = false;
+  const prime = () => {
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
+    if (primed) return; primed = true;
+    try { // áudio HTML silencioso destrava a sessão de áudio no iOS antigo
+      const el = new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=');
+      el.setAttribute('playsinline', ''); el.volume = 0; el.play().catch(() => { primed = false; });
+    } catch {}
+  };
+  const unlock = () => { if (!on) return; prime(); const a = ctx(); if (a && a.state === 'running' && !unlock.done) { unlock.done = 1; const b = a.createBuffer(1, 1, 22050), s = a.createBufferSource(); s.buffer = b; s.connect(a.destination); s.start(0); } };
   const noise = (a, dur) => {
     const b = a.createBuffer(1, Math.ceil(a.sampleRate * dur), a.sampleRate), d = b.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     const n = a.createBufferSource(); n.buffer = b; return n;
   };
   const env = (a, g, t, peak, att, dec) => { g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(peak, t + att); g.gain.exponentialRampToValueAtTime(.0001, t + att + dec); };
-  const play = f => { if (!on) return; const a = ctx(); if (a && out) try { f(a, a.currentTime + .01); } catch {} };
+  const play = f => {
+    if (!on) return; const a = ctx(); if (!a || !out) return;
+    const go = () => { try { f(a, a.currentTime + .01); } catch {} };
+    if (a.state === 'running') go(); else a.resume().then(() => a.state === 'running' && go()).catch(() => {});
+  };
   return {
-    unlock: ctx,
+    unlock,
     get on() { return on; },
     set on(v) { on = v; store.set(LS, 'navi:som', v); },
     // água: chiado que desce de tom + bolhas
@@ -459,7 +488,8 @@ const sfx = (() => {
     nope: () => play((a, t) => { const o = a.createOscillator(), g = a.createGain(); o.type = 'square'; o.frequency.value = 150; env(a, g, t, .08, .004, .14); o.connect(g); g.connect(out); o.start(t); o.stop(t + .2); }),
   };
 })();
-addEventListener('pointerdown', () => sfx.unlock(), { passive: true });
+['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'].forEach(ev => addEventListener(ev, () => sfx.unlock(), { passive: true, capture: true }));
+document.addEventListener('visibilitychange', () => { if (!document.hidden) sfx.unlock(); });
 
 // ---------- transportes ----------
 // Cada transporte entrega a lista de outros participantes da sala: [{peer, s}], onde s é o estado publicado.
@@ -833,7 +863,7 @@ function preview() {
 function chipsHTML(gone, clickable) {
   return SHIPS.map(([n, L], k) => {
     const st = gone ? (gone.has(k) ? 'gone' : '') : (k === sel && !G.rd ? 'on' : G.fleet[k] ? 'done' : '');
-    return `<${clickable ? 'button' : 'div'} class="chip ${st}" data-k="${k}"><span class="pegs">${'<i></i>'.repeat(L)}</span>${n}</${clickable ? 'button' : 'div'}>`;
+    return `<${clickable ? 'button' : 'div'} class="chip ${st}" data-k="${k}" title="${n}" aria-label="${n}"><span class="pegs">${'<i></i>'.repeat(L)}</span></${clickable ? 'button' : 'div'}>`;
   }).join('');
 }
 function render(ph) {
@@ -842,7 +872,7 @@ function render(ph) {
   const o = ph.o;
   $('gcode').textContent = G.bot ? 'treino' : G.code;
   $('invite').classList.toggle('hidden', !!G.bot);
-  $('invite').textContent = mode() === 'claude' ? 'Copiar código' : 'Copiar convite';
+  $('invite').textContent = mode() === 'claude' ? 'Copiar código' : innerWidth < 600 ? 'Convite' : 'Copiar convite';
   const c = $('conn');
   c.className = 'conn' + (conn === 'on' ? ' on' : '');
   c.textContent = G.bot ? 'contra o computador' : conn === 'on' ? 'conectado' : conn === 'off' ? 'sem conexão' : 'conectando…';
@@ -927,12 +957,16 @@ function render(ph) {
   $('ready').disabled = !complete();
   $('ready').textContent = G.rd ? 'Mudar posições' : 'Pronto!';
   $('opchips').innerHTML = (ph.p === 'battle' || ph.p === 'over') ? chipsHTML(sunkSet, false) : '';
+  const inBattle = ph.p === 'battle';
+  $('left').classList.toggle('hidden', !inBattle);
+  if (inBattle) $('left').innerHTML = `<span>Faltam ${5 - sunkSet.size} de 5</span><div class="row">${SHIPS.map(([n, L], k) => `<span class="sp ${sunkSet.has(k) ? 'gone' : ''}" title="${n}">${'<i></i>'.repeat(L)}</span>`).join('')}</div>`;
 
   // logs
   let mylog = '', oplog = '';
   const opName = o && typeof o.nm === 'string' && o.nm.trim() ? o.nm.trim().slice(0, 16) : 'Oponente';
+  if (ph.p === 'over' && !ph.won && o && Array.isArray(o.fl)) oplog = `Em amarelo: os navios de <b>${esc(opName)}</b> que sobraram.`;
   if (ph.theirShots && ph.theirShots.length) mylog = `Último tiro de <b>${esc(opName)}</b>: ${esc(resultWord(ph.mine.rs.at(-1), true))}`;
-  if (G.shots.length && ph.myRs !== undefined) oplog = `Seu último tiro: <b>${esc(resultWord(ph.myRs[G.shots.length - 1], false))}</b>`;
+  if (!oplog && G.shots.length && ph.myRs !== undefined) oplog = `Seu último tiro: <b>${esc(resultWord(ph.myRs[G.shots.length - 1], false))}</b>`;
   $('mylog').innerHTML = mylog; $('oplog').innerHTML = oplog;
 
   // status
@@ -1163,6 +1197,10 @@ $('enemy').addEventListener('pointerover', e => {
   area.forEach(x => x >= 0 && cells[x].classList.add('aim'));
 });
 $('leave').onclick = leave;
+$('codebtn').onclick = async () => {
+  try { await navigator.clipboard.writeText(G.code); } catch {}
+  $('codebtn').classList.add('ok'); toast('Código ' + G.code + ' copiado'); setTimeout(() => $('codebtn').classList.remove('ok'), 1400);
+};
 $('invite').onclick = async () => {
   const text = mode() === 'claude' ? G.code : location.origin + location.pathname + location.search + '#' + G.code.toLowerCase();
   try { await navigator.clipboard.writeText(text); $('invite').textContent = 'Copiado!'; } catch { $('invite').textContent = text; }
