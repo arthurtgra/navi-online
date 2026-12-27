@@ -129,6 +129,7 @@ input::placeholder{color:rgba(255,255,255,.6)}
 @media (prefers-reduced-motion:no-preference){.modal .card{animation:pop .35s cubic-bezier(.2,1.4,.4,1)}@keyframes pop{from{transform:scale(.7);opacity:0}}.statusbox.mine{animation:glowp 1.6s ease-in-out infinite alternate}@keyframes glowp{to{box-shadow:0 0 0 9px rgba(255,255,255,.18),0 24px 70px rgba(240,122,184,.8)}}.vessel.nope{animation:nope .35s}@keyframes nope{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:5px;border-radius:999px;background:var(--glass);border:1.5px solid var(--edge)}
 .seg button{min-height:46px;border:0;border-radius:999px;background:transparent;font-weight:600;line-height:1.1}
+.seg.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .seg button small{display:block;font-size:11px;font-weight:400;opacity:.75}
 .seg button[aria-checked=true]{background:#fff;color:var(--blue)}
 .cell.scanning{background:rgba(124,240,208,.35)}
@@ -139,8 +140,20 @@ input::placeholder{color:rgba(255,255,255,.6)}
 .board.placing{touch-action:none}
 .placing .cell.ship{cursor:grab}
 .arm .cell.aim{background:rgba(124,240,208,.6)}
+.powers{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pw{min-height:40px;padding:0 14px;font-size:14px}
+.cell[data-n]::before{content:attr(data-n);position:absolute;top:-7px;left:-7px;z-index:3;min-width:20px;height:20px;padding:0 4px;border-radius:10px;background:var(--ok);color:#0b3a4a;font:700 12px/20px Outfit,sans-serif;text-align:center;box-shadow:0 2px 6px rgba(10,10,60,.3)}
+.cell.sline:not(.hit):not(.miss){background:rgba(124,240,208,.22)}
+.cell.tline{background:rgba(255,209,230,.45)}
+.rules{text-align:start;max-height:min(60vh,520px);overflow:auto;font-size:15px;color:#33407a}
+.rules h3{font-size:16px;margin:14px 0 4px;color:#1b2a7a}
+.rules ul{margin:0;padding-left:18px}.rules li{margin:4px 0}
+.radar,.pw{margin-top:0;display:inline-flex;align-items:center;gap:8px;background:transparent;color:#fff;border:1.5px solid var(--edge);box-shadow:none}
 .radar{margin-top:14px;display:inline-flex;align-items:center;gap:10px;background:transparent;color:#fff;border:1.5px solid var(--edge);box-shadow:none}
 .radar small{font-weight:400;opacity:.8}
+.pw.ready{background:var(--ok);color:#0b3a4a;border-color:var(--ok);box-shadow:0 0 0 4px rgba(124,240,208,.3)}
+.pw.on{background:#fff;color:#0b3a4a}
+.pw small{font-weight:400;opacity:.8}
 .radar.ready{background:var(--ok);color:#0b3a4a;border-color:var(--ok);box-shadow:0 0 0 4px rgba(124,240,208,.3)}
 .radar.on{background:#fff;color:#0b3a4a}
 .dish{width:20px;height:20px;border-radius:50%;border:2px solid currentColor;background:conic-gradient(currentColor 0 60deg,transparent 60deg)}
@@ -150,12 +163,12 @@ input::placeholder{color:rgba(255,255,255,.6)}
 .sweep{grid-row:span 2;width:48px;height:48px;border-radius:50%;position:relative;background:radial-gradient(circle,#0f5a6c 0 2px,transparent 3px),repeating-radial-gradient(circle,#123f6e 0 8px,#1b4f86 9px 10px);overflow:hidden;box-shadow:0 0 0 3px var(--ok)}
 .sweep i{position:absolute;inset:0;background:conic-gradient(rgba(124,240,208,.9),rgba(124,240,208,0) 70deg,transparent 360deg)}
 .toast{position:fixed;left:50%;bottom:22px;z-index:25;transform:translateX(-50%);padding:12px 20px;border-radius:999px;background:#fff;color:var(--blue);font-weight:600;box-shadow:0 14px 40px rgba(10,10,60,.35);max-width:90vw;text-align:center}
-@media (prefers-reduced-motion:no-preference){.power.show{animation:drop .45s cubic-bezier(.2,1.5,.4,1)}@keyframes drop{from{transform:translate(-50%,-30px);opacity:0}}.sweep i{animation:spin 1.2s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.radar.ready .dish,.radar.on .dish{animation:spin 1.5s linear infinite}.cell.scanning{animation:pulse .5s ease-in-out infinite alternate}.cell.blip:not(.hit){animation:blip 1.4s ease-in-out infinite}@keyframes blip{50%{box-shadow:inset 0 0 0 2px #fff,0 0 14px 2px rgba(124,240,208,.9)}}}
+@media (prefers-reduced-motion:no-preference){.power.show{animation:drop .45s cubic-bezier(.2,1.5,.4,1)}@keyframes drop{from{transform:translate(-50%,-30px);opacity:0}}.sweep i{animation:spin 1.2s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.pw.ready .dish,.pw.on .dish{animation:spin 1.5s linear infinite}.cell.scanning{animation:pulse .5s ease-in-out infinite alternate}.cell.blip:not(.hit){animation:blip 1.4s ease-in-out infinite}@keyframes blip{50%{box-shadow:inset 0 0 0 2px #fff,0 0 14px 2px rgba(124,240,208,.9)}}}
 @media(max-width:820px){.boards.battle #oppane{order:-1}.boards{gap:8px;margin-top:10px}.board{padding:6px;gap:2px;border-radius:16px;max-width:min(100%,calc((100dvh - 270px) / 2 * var(--ar,1.6)))}.pane h2{font-size:15px;margin-bottom:4px}.boards.battle .log{display:none}.boards.battle .fleet{margin-top:6px;gap:4px}.boards.battle .chip{min-height:26px;padding:0 9px;font-size:12px;gap:6px}.boards.battle .pegs i{width:6px;height:6px}.radar{margin-top:6px;min-height:36px}.brand{display:none}.wrap{padding:10px 10px 20px}.statusbox{top:6px;padding:8px 14px}
 .top{flex-wrap:nowrap;margin-bottom:8px}.top>.row:first-child{flex-wrap:nowrap}.top .btn{min-height:34px;padding:0 11px;font-size:13px}
 .conn{font-size:0}.conn::before{margin:0}.code{font-size:12px}.code b{font-size:14px;margin-left:3px}#gsize{display:none}
 .boards.battle #opchips,.pane h2 em{display:none}
-.board{max-width:min(100%,calc((100dvh - 305px) / 2 * var(--ar,1.6)))}.top .btn{min-height:38px;padding:0 14px;font-size:14px}.top .row{gap:6px}.top{margin-bottom:14px}#lobby .hero{grid-template-columns:minmax(0,1fr);min-height:0;gap:28px}.boards{grid-template-columns:minmax(0,1fr)}#lobby .demo{order:-1}.demo .board{transform:none}.board{padding:10px;gap:2px}}
+.board{max-width:min(100%,calc((100dvh - 345px) / 2 * var(--ar,1.6)))}.powers{flex-wrap:nowrap;overflow-x:auto;gap:5px;margin-top:6px;scrollbar-width:none}.pw{min-height:32px;padding:0 10px;font-size:12.5px;white-space:nowrap;flex:none;gap:5px}.pw small{display:none}.pw .dish{width:12px;height:12px}.top .btn{min-height:38px;padding:0 14px;font-size:14px}.top .row{gap:6px}.top{margin-bottom:14px}#lobby .hero{grid-template-columns:minmax(0,1fr);min-height:0;gap:28px}.boards{grid-template-columns:minmax(0,1fr)}#lobby .demo{order:-1}.demo .board{transform:none}.board{padding:10px;gap:2px}}
 </style>
 </head>
 <body>
@@ -174,12 +187,18 @@ input::placeholder{color:rgba(255,255,255,.6)}
             <button role="radio" data-z="1">Médio<small>6 × 10</small></button>
             <button role="radio" data-z="2">Difícil<small>8 × 12</small></button>
           </div>
+          <div class="note">Modo</div>
+          <div class="seg two" id="mode" role="radiogroup" aria-label="Modo">
+            <button role="radio" data-m="0">Normal<small>radar a cada 5 vezes</small></button>
+            <button role="radio" data-m="1">Especial<small>4 poderes</small></button>
+          </div>
           <button class="btn" id="create">Criar sala</button>
           <div class="row">
             <input id="joincode" maxlength="4" placeholder="Código da sala" autocapitalize="characters" autocomplete="off" aria-label="Código da sala">
             <button class="btn alt" id="join">Entrar</button>
           </div>
           <button class="btn alt" id="bot">Treinar contra o computador</button>
+          <button class="btn alt" id="rules0">Regras</button>
           <div class="err" id="lerr" role="alert"></div>
         </div>
       </div>
@@ -198,6 +217,7 @@ input::placeholder{color:rgba(255,255,255,.6)}
         <span class="conn" id="conn">conectando…</span>
         <button class="btn alt" id="me" title="Trocar nome">Você</button>
         <button class="btn alt" id="snd" aria-pressed="true">Som ligado</button>
+        <button class="btn alt" id="rules1">Regras</button>
         <claude-share></claude-share>
         <button class="btn" id="invite">Copiar convite</button>
         <button class="btn alt" id="leave">Sair</button>
@@ -228,7 +248,7 @@ input::placeholder{color:rgba(255,255,255,.6)}
       <div class="pane" id="oppane">
         <h2>Mar inimigo <span id="optag"></span><em id="opbadge" class="hidden">sua vez</em></h2>
         <div class="board glass" id="enemy"></div>
-        <button class="btn radar hidden" id="radar"><span class="dish"></span>Radar <small id="rcount"></small></button>
+        <div class="powers hidden" id="powers"></div>
         <div class="fleet" id="opchips"></div>
         <div class="log" id="oplog"></div>
       </div>
@@ -237,8 +257,8 @@ input::placeholder{color:rgba(255,255,255,.6)}
 </main>
 <div class="power hidden" id="power" role="status">
   <div class="sweep"><i></i></div>
-  <b>Você ganhou um radar!</b>
-  <span>3 acertos no mesmo navio. Toque em Radar para ver uma área 3 × 3.</span>
+  <b id="ptitle"></b>
+  <span id="ptext"></span>
 </div>
 <div class="toast hidden" id="toast" role="status"></div>
 <div class="modal hidden" id="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle">
@@ -295,15 +315,27 @@ function randomFleet() {
 const enc = a => a.map(i => i.toString(36).padStart(2, '0')).join('');
 function dec(s) {
   const a = []; if (typeof s !== 'string') return a;
-  for (let j = 0; j + 1 < s.length && a.length < N; j += 2) { const i = parseInt(s.slice(j, j + 2), 36); if (i >= 0 && i < N) a.push(i); }
+  for (let j = 0; j + 1 < s.length && a.length < 200; j += 2) { const i = parseInt(s.slice(j, j + 2), 36); if ((i >= 0 && i < N) || (i >= 1000 && i < 1000 + R) || (i >= 1100 && i < 1100 + C)) a.push(i); }
   return a;
 }
 const packP = p => [p.r, p.c, p.h ? 1 : 0];
 const unpackP = (a, k) => { if (!Array.isArray(a) || a.length !== 3) return null; const p = { r: a[0], c: a[1], h: a[2] === 1 }; return inside(p, k) ? p : null; };
 // Julga uma lista de tiros contra uma frota: uma letra por tiro (m água, h acerto, a–e afundou o navio k).
+// Fichas de linha: 1000 + linha (entra pela esquerda), 1100 + coluna (entra por cima).
+function lineCells(t) {
+  if (t >= 1100 && t < 1100 + C) { const c = t - 1100, a = []; for (let r = 0; r < R; r++) a.push(r * C + c); return a; }
+  if (t >= 1000 && t < 1000 + R) { const r = t - 1000, a = []; for (let c = 0; c < C; c++) a.push(r * C + c); return a; }
+  return null;
+}
 function judge(fleet, shots) {
-  const m = shipMap(fleet), hits = [0, 0, 0, 0, 0], seen = new Set(); let rs = '';
-  for (const i of shots) {
+  const m = shipMap(fleet), hits = [0, 0, 0, 0, 0], seen = new Set(), cells = []; let rs = '';
+  for (let i of shots) {
+    if (i >= 1000) { // torpedo: primeira casa de navio ainda intacta na linha
+      const L = lineCells(i), x = L ? L.find(y => m[y] >= 0 && !seen.has(y)) : undefined;
+      if (x === undefined) { cells.push(-1); rs += 'm'; continue; }
+      i = x;
+    }
+    cells.push(i);
     if (seen.has(i)) { rs += 'm'; continue; }
     seen.add(i);
     const k = m[i];
@@ -313,9 +345,7 @@ function judge(fleet, shots) {
   }
   const sunk = {};
   hits.forEach((h, k) => { if (h === SHIPS[k][1]) sunk[k] = packP(fleet[k]); });
-  // radar: um poder para cada navio que levou 3 acertos
-  const pw = hits.filter(h => h >= 3).length;
-  return { rs, sunk, dead: Object.keys(sunk).length === 5, m, pw };
+  return { rs, sunk, dead: Object.keys(sunk).length === 5, m, cells };
 }
 // As 9 casas (3 × 3) em volta de um centro; -1 fora do mar.
 function scanSlots(i) {
@@ -330,13 +360,30 @@ function answerScans(fleet, scans, allowed) {
 }
 // Quem joga agora: começa "first"; acerto mantém a vez, água passa a vez.
 // a = este lado (tiros + respostas que recebeu), b = o outro lado. who: 0 = a, 1 = b, null = esperando resposta.
-function turnSim(aFirst, aShots, aRes, bShots, bRes) {
-  let cur = aFirst ? 0 : 1, i = 0, j = 0;
+// dm = índice onde começa o míssil duplo daquele lado (os dois tiros contam como uma jogada).
+// aT/bT = quantas vezes a vez chegou a cada lado (tiros extras por acerto não contam).
+function turnSim(aFirst, aShots, aRes, aDm, bShots, bRes, bDm) {
+  let cur = aFirst ? 0 : 1, i = 0, j = 0, aT = aFirst ? 1 : 0, bT = aFirst ? 0 : 1;
+  const step = (shots, res, dm, k) => {
+    if (k >= shots.length) return 'end';
+    const n = k === dm && k + 1 < shots.length ? 2 : 1; let hit = false;
+    for (let q = 0; q < n; q++) { const r = res[k + q]; if (r === undefined) return 'wait'; if (r !== 'm') hit = true; }
+    return [n, hit];
+  };
   for (;;) {
-    if (cur === 0) { if (i >= aShots.length) return { who: 0, i, j }; const r = aRes[i]; if (r === undefined) return { who: null, i, j }; i++; if (r === 'm') cur = 1; }
-    else { if (j >= bShots.length) return { who: 1, i, j }; const r = bRes[j]; if (r === undefined) return { who: null, i, j }; j++; if (r === 'm') cur = 0; }
+    const st = cur === 0 ? step(aShots, aRes, aDm, i) : step(bShots, bRes, bDm, j);
+    if (st === 'end') return { who: cur, i, j, aT, bT };
+    if (st === 'wait') return { who: null, i, j, aT, bT };
+    if (cur === 0) i += st[0]; else j += st[0];
+    if (!st[1]) { cur = 1 - cur; if (cur === 0) aT++; else bT++; }
   }
 }
+// Poderes. md 0 = Normal (radar a cada 5 vezes, até 2); md 1 = Especial.
+const RADAR_EVERY = 5;
+const radarAllowed = (md, t) => md ? (t >= 3 ? 1 : 0) : Math.min(Math.floor(t / RADAR_EVERY), 2);
+const sonarAllowed = (md, t) => md && t >= 3 ? 2 : 0;
+const sonarCount = (fleet, t) => { const L = lineCells(t), m = shipMap(fleet); return L ? L.filter(x => m[x] >= 0).length : 0; };
+const MODES = ['Normal', 'Especial'];
 const resultWord = (ch, mine) => ch === 'm' ? 'água' : ch === 'h' ? 'acertou!' : (ch >= 'a' && ch <= 'e') ? (mine ? 'afundou seu ' : 'afundou o ') + SHIPS['abcde'.indexOf(ch)][0] + '!' : '…';
 
 // ---------- armazenamento ----------
@@ -408,6 +455,11 @@ const sfx = (() => {
       const o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(1400, t); o.frequency.exponentialRampToValueAtTime(900, t + .9);
       env(a, g, t, .25, .01, 1.1); o.connect(g); g.connect(out); o.start(t); o.stop(t + 1.2);
       const o2 = a.createOscillator(), g2 = a.createGain(); o2.type = 'sine'; o2.frequency.value = 1400; env(a, g2, t + .45, .1, .01, .6); o2.connect(g2); g2.connect(out); o2.start(t + .45); o2.stop(t + 1.1);
+    }),
+    launch: () => play((a, t) => {
+      const n = noise(a, .6), f = a.createBiquadFilter(), g = a.createGain();
+      f.type = 'bandpass'; f.Q.value = 2; f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(2600, t + .5);
+      env(a, g, t, .4, .05, .5); n.connect(f); f.connect(g); g.connect(out); n.start(t); n.stop(t + .6);
     }),
     tick: () => play((a, t) => { const o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(520, t); o.frequency.exponentialRampToValueAtTime(780, t + .05); env(a, g, t, .15, .004, .07); o.connect(g); g.connect(out); o.start(t); o.stop(t + .1); }),
     nope: () => play((a, t) => { const o = a.createOscillator(), g = a.createGain(); o.type = 'square'; o.frequency.value = 150; env(a, g, t, .08, .004, .14); o.connect(g); g.connect(out); o.start(t); o.stop(t + .2); }),
@@ -506,7 +558,7 @@ function mqttTransport(code, onPeers, onConn, pid) {
 }
 // Oponente local: fala o mesmo protocolo que um jogador remoto.
 function botTransport(onPeers, onConn) {
-  const b = { v: 2, pid: 'bot', seed: 2, ep: 0, sz: 1, host: 0, nm: 'Computador', rd: 1, op: null, sh: '', rs: '', sk: {}, fl: null, rad: '', pw: 0, rr: '' };
+  const b = { v: 3, pid: 'bot', seed: 2, ep: 0, sz: 1, host: 0, nm: 'Computador', rd: 1, op: null, sh: '', rs: '', sk: {}, fl: null, rad: '', rr: '', md: 0, so: '', dm: -1, sa: '', tp: null };
   let fleet = randomFleet(), shots = [], my = null, tm = null, lastOut = '';
   setTimeout(() => onConn('on'), 0);
   function pick(myRs, mySunk) {
@@ -531,11 +583,13 @@ function botTransport(onPeers, onConn) {
   }
   function step() {
     if (!my) return;
-    if (my.ep !== b.ep || my.sz !== b.sz) { b.ep = my.ep; b.sz = my.sz; fleet = randomFleet(); shots = []; clearTimeout(tm); tm = null; }
+    if (my.ep !== b.ep || my.sz !== b.sz || (my.md | 0) !== b.md) { b.ep = my.ep; b.sz = my.sz; b.md = my.md | 0; fleet = randomFleet(); shots = []; clearTimeout(tm); tm = null; }
     const myShots = dec(my.sh), j = judge(fleet, myShots), myRs = typeof my.rs === 'string' ? my.rs : '';
-    b.pw = j.pw; b.rr = answerScans(fleet, dec(my.rad), j.pw);
     const botFirst = b.ep % 2 === 1;
-    const sim = turnSim(botFirst, shots, myRs, myShots, j.rs);
+    const sim = turnSim(botFirst, shots, myRs, -1, myShots, j.rs, Number.isInteger(my.dm) ? my.dm : -1);
+    b.rr = answerScans(fleet, dec(my.rad).filter(x => x < N).slice(0, radarAllowed(b.md, sim.bT)), 99);
+    b.sa = dec(my.so).filter(x => x >= 1000).slice(0, sonarAllowed(b.md, sim.bT)).map(t => sonarCount(fleet, t)).join(',');
+    const ti = myShots.findIndex(t => t >= 1000); b.tp = ti >= 0 ? j.cells[ti] : null;
     const won = new Set(myRs.slice(0, shots.length).replace(/[^a-e]/g, '')).size === 5;
     Object.assign(b, { op: my.pid, sh: enc(shots), rs: j.rs, sk: j.sunk, fl: (j.dead || won) ? fleet.map(packP) : null });
     const out = JSON.stringify(b);
@@ -547,16 +601,15 @@ function botTransport(onPeers, onConn) {
 }
 
 // ---------- estado ----------
-let G = null, T = null, peers = [], conn = 'wait', sel = 0, horiz = true, hover = -1, lastSent = '', radarArm = false;
+let G = null, T = null, peers = [], conn = 'wait', sel = 0, horiz = true, hover = -1, lastSent = '', arm = null, armLine = 'r', armPick = -1;
 const mode = () => (window.claude && window.claude.use) ? 'claude'
   : (/\.workers\.dev$/.test(location.hostname) || new URLSearchParams(location.search).has('ws')) ? 'ws' : 'mqtt';
 
 function newGame(code, bot, host) {
   const saved = !bot && SS && store.get(SS, 'navi:g:' + code);
-  G = saved && saved.code === code && Number.isInteger(saved.sz) ? saved
-    : { code, bot, host: !!host, sz: pickSize(), pid: uid(), seed: Math.random(), ep: 0, fleet: [null, null, null, null, null], rd: 0, shots: [], scans: [], op: null };
-  if (!G.scans) G.scans = [];
-  setSize(G.sz); radarArm = false;
+  G = saved && saved.code === code && Number.isInteger(saved.sz) && Number.isInteger(saved.md) ? saved
+    : { code, bot, host: !!host, sz: pickSize(), md: pickMode(), pid: uid(), seed: Math.random(), ep: 0, fleet: [null, null, null, null, null], rd: 0, shots: [], scans: [], sonars: [], dm: -1, pu: -1, op: null };
+  setSize(G.sz); arm = null; armPick = -1;
   G.nm = cleanName($('nm').value) || G.nm || 'Capitão';
   sel = G.fleet.findIndex(p => !p); peers = []; lastSent = ''; conn = 'wait';
   const onPeers = list => { peers = list; tick(); };
@@ -577,7 +630,7 @@ function leave() {
 }
 
 function opp() {
-  const list = peers.map(p => p.s).filter(s => s && typeof s === 'object' && s.v === 2 && typeof s.pid === 'string' && s.pid !== G.pid && Number.isInteger(s.ep));
+  const list = peers.map(p => p.s).filter(s => s && typeof s === 'object' && s.v === 3 && typeof s.pid === 'string' && s.pid !== G.pid && Number.isInteger(s.ep));
   if (G.op) return list.find(s => s.pid === G.op) || null;
   const free = list.filter(s => !s.op || s.op === G.pid).sort((a, b) => (b.op === G.pid) - (a.op === G.pid) || (a.pid < b.pid ? -1 : 1));
   return free[0] || null;
@@ -589,19 +642,28 @@ function phase() {
   const o = opp();
   if (!o) return { p: 'wait' };
   if (o.ep !== G.ep) return { p: o.ep > G.ep ? 'askRematch' : 'waitRematch', o };
-  if (o.sz !== G.sz) return { p: 'setup', o, mismatch: true };
+  if (o.sz !== G.sz || (o.md | 0) !== G.md) return { p: 'setup', o, mismatch: true };
   if (!(G.rd && o.rd === 1)) return { p: 'setup', o };
   const first = ((G.seed < o.seed) || (G.seed === o.seed && G.pid < o.pid)) !== (G.ep % 2 === 1);
   const n = G.shots.length;
   const allTh = dec(o.sh);
   const myRs = (typeof o.rs === 'string' ? o.rs : '').slice(0, n).replace(/[^mha-e]/g, 'm');
-  const sim = turnSim(first, G.shots, myRs, allTh, judge(G.fleet, allTh).rs);
+  const thDm = Number.isInteger(o.dm) ? o.dm : -1;
+  const sim = turnSim(first, G.shots, myRs, G.dm, allTh, judge(G.fleet, allTh).rs, thDm);
   const theirShots = allTh.slice(0, sim.j);
   const mine = judge(G.fleet, theirShots);
-  const won = new Set(myRs.replace(/[^a-e]/g, '')).size === 5;
-  const earned = Math.min(Number.isInteger(o.pw) ? o.pw : 0, 4);
-  const theirScans = dec(o.rad).slice(0, mine.pw);
-  const base = { o, first, theirShots, mine, myRs, earned, radarLeft: Math.max(0, earned - G.scans.length), theirScans };
+  const mySunk = new Set(myRs.replace(/[^a-e]/g, '')).size, won = mySunk === 5;
+  const md = G.md, myT = sim.aT, thT = sim.bT;
+  const theirScans = dec(o.rad).filter(x => x < N).slice(0, radarAllowed(md, thT));
+  const theirSonars = dec(o.so).filter(x => x >= 1000).slice(0, sonarAllowed(md, thT));
+  const pw = {
+    radar: Math.max(0, radarAllowed(md, myT) - G.scans.length),
+    sonar: Math.max(0, sonarAllowed(md, myT) - G.sonars.length),
+    dbl: md && myT >= 3 && G.dm < 0 ? 1 : 0,
+    torp: md && mySunk >= 1 && !G.shots.some(t => t >= 1000) ? 1 : 0,
+  };
+  const radarNext = !md && G.scans.length + pw.radar < 2 ? (Math.floor(myT / RADAR_EVERY) + 1) * RADAR_EVERY - myT : null;
+  const base = { o, first, theirShots, mine, myRs, theirScans, theirSonars, myT, thT, pw, used: G.pu === myT, radarNext, mySunk, thDm };
   if (mine.dead || won) return { ...base, p: 'over', won: won && !mine.dead };
   return { ...base, p: 'battle', turn: sim.who === 0 };
 }
@@ -609,12 +671,14 @@ function phase() {
 function publish(ph) {
   if (!G) return;
   const o = ph.o;
-  let rs = '', sk = {}, fl = null, pw = 0, rr = '';
+  let rs = '', sk = {}, fl = null, rr = '', sa = '', tp = null;
   if (o && o.ep === G.ep && G.rd && ph.theirShots) {
-    rs = ph.mine.rs; sk = ph.mine.sunk; pw = ph.mine.pw; rr = answerScans(G.fleet, ph.theirScans, pw);
+    rs = ph.mine.rs; sk = ph.mine.sunk; rr = answerScans(G.fleet, ph.theirScans, 99);
+    sa = ph.theirSonars.map(t => sonarCount(G.fleet, t)).join(',');
+    const ti = ph.theirShots.findIndex(t => t >= 1000); if (ti >= 0) tp = ph.mine.cells[ti];
     if (ph.p === 'over') fl = G.fleet.map(packP);
   }
-  const s = { v: 2, pid: G.pid, seed: G.seed, ep: G.ep, sz: G.sz, host: G.host ? 1 : 0, nm: G.nm, rd: G.rd, op: G.op, sh: enc(G.shots), rs, sk, fl, rad: enc(G.scans), pw, rr };
+  const s = { v: 3, pid: G.pid, seed: G.seed, ep: G.ep, sz: G.sz, host: G.host ? 1 : 0, nm: G.nm, rd: G.rd, op: G.op, sh: enc(G.shots), rs, sk, fl, rad: enc(G.scans), rr, md: G.md, so: enc(G.sonars), dm: G.dm, sa, tp };
   const out = JSON.stringify(s);
   if (!G.bot) store.set(SS, 'navi:g:' + G.code, G);
   if (out === lastSent) return;
@@ -625,9 +689,10 @@ function tick() {
   if (!G) return;
   let ph = phase();
   const o0 = ph.o;
-  if (o0 && Number.isInteger(o0.sz) && o0.sz >= 0 && o0.sz < SIZES.length && o0.sz !== G.sz && !G.shots.length) {
+  const oMd = o0 && (o0.md === 1 ? 1 : 0);
+  if (o0 && Number.isInteger(o0.sz) && o0.sz >= 0 && o0.sz < SIZES.length && (o0.sz !== G.sz || oMd !== G.md) && !G.shots.length) {
     const theyRule = (!!o0.host !== !!G.host) ? !!o0.host : o0.pid < G.pid;
-    if (theyRule) { G.sz = o0.sz; setSize(G.sz); G.fleet = [null, null, null, null, null]; G.rd = 0; sel = 0; ph = phase(); }
+    if (theyRule) { if (o0.sz !== G.sz) { G.sz = o0.sz; setSize(G.sz); G.fleet = [null, null, null, null, null]; G.rd = 0; sel = 0; } G.md = oMd; ph = phase(); }
   }
   if (!G.op && ph.o && G.rd && ph.o.rd === 1 && ph.o.ep === G.ep) { G.op = ph.o.pid; ph = phase(); }
   publish(ph);
@@ -665,11 +730,6 @@ function turnShip(k, i) {
   const v = $('mine').querySelector(`.vessel[data-k="${k}"]`);
   if (v) { v.classList.remove('nope'); void v.offsetWidth; v.classList.add('nope'); }
 }
-function scan(i) {
-  const ph = phase();
-  if (ph.p !== 'battle' || !ph.turn || !ph.radarLeft) { radarArm = false; render(); return; }
-  G.scans.push(i); radarArm = false; sfx.sonar(); tick();
-}
 // Melhor posição para o navio k com a parte "off" na casa i: primeiro no sentido atual,
 // depois virado, depois deslizando um pouco em cada sentido.
 function bestPlace(k, i, off, h) {
@@ -678,10 +738,25 @@ function bestPlace(k, i, off, h) {
   for (const hh of [!h, h]) for (const d of [-1, 1, -2, 2, -3, 3, -4, 4]) tries.push(at(hh, d));
   return tries.find(p => fits(G.fleet, k, p)) || null;
 }
+const lineTok = i => armLine === 'r' ? 1000 + Math.floor(i / C) : 1100 + i % C;
+function shotCells(ph) {
+  const s = new Set(G.shots.filter(t => t < 1000));
+  if (ph.o && Number.isInteger(ph.o.tp) && ph.o.tp >= 0) s.add(ph.o.tp);
+  return s;
+}
 function fire(i) {
-  if (radarArm) { scan(i); return; }
   const ph = phase();
-  if (ph.p !== 'battle' || !ph.turn || G.shots.includes(i)) return;
+  if (ph.p !== 'battle' || !ph.turn) return;
+  const disarm = () => { arm = null; armPick = -1; render(); };
+  if (arm && (ph.used || !ph.pw[arm])) return disarm();
+  if (arm === 'radar') { G.scans.push(i); G.pu = ph.myT; arm = null; sfx.sonar(); tick(); return; }
+  if (arm === 'sonar') { G.sonars.push(lineTok(i)); G.pu = ph.myT; arm = null; sfx.sonar(); tick(); return; }
+  if (arm === 'torp') { G.shots.push(lineTok(i)); G.pu = ph.myT; arm = null; sfx.launch(); tick(); return; }
+  if (shotCells(ph).has(i)) return;
+  if (arm === 'dbl') {
+    if (armPick < 0 || armPick === i) { armPick = armPick === i ? -1 : i; render(); return; }
+    G.dm = G.shots.length; G.shots.push(armPick, i); G.pu = ph.myT; armPick = -1; arm = null; sfx.launch(); tick(); return;
+  }
   G.shots.push(i);
   tick();
 }
@@ -693,7 +768,7 @@ function rematch(accept) {
   closeModal();
   const o = opp();
   G.ep = accept && o ? o.ep : G.ep + 1;
-  G.rd = 0; G.shots = []; G.scans = []; radarArm = false;
+  G.rd = 0; G.shots = []; G.scans = []; G.sonars = []; G.dm = -1; G.pu = -1; arm = null; armPick = -1;
   sel = G.fleet.findIndex(q => !q);
   tick();
 }
@@ -717,10 +792,10 @@ function shipSVG(k, h) {
     ? `<svg viewBox="0 0 ${W} 100" preserveAspectRatio="none">${g}</svg>`
     : `<svg viewBox="0 0 100 ${W}" preserveAspectRatio="none"><g transform="translate(100 0) rotate(90)">${g}</g></svg>`;
 }
-function boardHTML(cls, vessels) {
+function boardHTML(cls, vessels, badges) {
   let h = '';
   for (let r = 0; r < R; r++)
-    for (let c = 0; c < C; c++) { const i = r * C + c; h += `<button class="cell ${cls[i] || ''}" data-i="${i}" aria-label="${lbl(i)}" style="grid-area:${r + 1}/${c + 1}"></button>`; }
+    for (let c = 0; c < C; c++) { const i = r * C + c; h += `<button class="cell ${cls[i] || ''}" data-i="${i}"${badges && badges[i] ? ` data-n="${esc(badges[i])}"` : ''} aria-label="${lbl(i)}" style="grid-area:${r + 1}/${c + 1}"></button>`; }
   for (const v of vessels || []) {
     const L = SHIPS[v.k][1], p = v.p;
     h += `<div class="vessel ${v.x || ''}" data-k="${v.k}" style="grid-area:${p.r + 1}/${p.c + 1}/span ${p.h ? 1 : L}/span ${p.h ? L : 1}">${shipSVG(v.k, p.h)}</div>`;
@@ -766,8 +841,13 @@ function render(ph) {
   // meu mar
   const mc = new Array(N).fill(''), mv = [];
   G.fleet.forEach((p, k) => p && paintShip(mc, mv, p, k, ph.mine && ph.mine.sunk[k] ? 'sunk' : ''));
-  if (ph.theirShots) ph.theirShots.forEach((i, j) => { mc[i] += ph.mine.m[i] >= 0 ? ' hit' : ' miss'; if (j === ph.theirShots.length - 1) mc[i] += ' last'; });
+  if (ph.theirShots) ph.theirShots.forEach((t, j) => {
+    const i = ph.mine.cells[j];
+    if (i < 0) { (lineCells(t) || []).forEach(y => mc[y] += ' scanned'); return; }
+    mc[i] += ph.mine.m[i] >= 0 ? ' hit' : ' miss'; if (j === ph.theirShots.length - 1) mc[i] += ' last';
+  });
   if (ph.theirScans) ph.theirScans.forEach(c => scanSlots(c).forEach(x => { if (x >= 0) mc[x] += ' scanned'; }));
+  if (ph.theirSonars) ph.theirSonars.forEach(t => (lineCells(t) || []).forEach(y => mc[y] += ' scanned'));
   const cols = `repeat(${C},minmax(0,1fr))`;
   $('mine').style.gridTemplateColumns = cols; $('enemy').style.gridTemplateColumns = cols;
   document.querySelector('.boards').style.setProperty('--ar', (C / R).toFixed(3));
@@ -784,25 +864,35 @@ function render(ph) {
     const sk = o.sk && typeof o.sk === 'object' ? o.sk : {};
     for (let k = 0; k < 5; k++) { const p = unpackP(sk[k], k); if (p && ph.myRs && ph.myRs.includes('abcde'[k])) { const g = ev.findIndex(v => v.k === k); if (g >= 0) ev.splice(g, 1); paintShip(ec, ev, p, k, 'sunk'); sunkSet.add(k); } }
   }
-  G.shots.forEach((i, j) => {
+  G.shots.forEach((t, j) => {
     const ch = ph.myRs ? ph.myRs[j] : undefined;
-    ec[i] += ch === undefined ? ' pend' : ch === 'm' ? ' miss' : ' hit';
-    if (j === G.shots.length - 1) ec[i] += ' last';
+    let x = t;
+    if (t >= 1000) {
+      const tp = o && Number.isInteger(o.tp) ? o.tp : null, L = lineCells(t) || [];
+      if (ch === undefined || tp === null) { L.forEach(y => ec[y] += ' tline'); return; }
+      if (tp < 0) { L.forEach(y => { if (!/hit|miss/.test(ec[y])) ec[y] += ' clear'; }); return; }
+      x = tp;
+    }
+    ec[x] += ch === undefined ? ' pend' : ch === 'm' ? ' miss' : ' hit';
+    if (j === G.shots.length - 1) ec[x] += ' last';
+  });
+  if (armPick >= 0) ec[armPick] += ' aim';
+  const badges = new Array(N).fill('');
+  G.sonars.forEach((t, j) => {
+    const ans = o && typeof o.sa === 'string' && o.sa ? o.sa.split(',')[j] : undefined, L = lineCells(t) || [];
+    L.forEach(y => ec[y] += ans === undefined ? ' scanning' : ' sline');
+    if (ans !== undefined && /^\d+$/.test(ans) && L.length) badges[L[0]] = ans;
   });
   if (o && o.ep === G.ep) G.scans.forEach((c, j) => {
     const ans = typeof o.rr === 'string' ? o.rr.slice(j * 9, j * 9 + 9) : '';
     scanSlots(c).forEach((x, q) => { if (x >= 0) ec[x] += ans.length < 9 ? ' scanning' : ans[q] === '1' ? ' blip' : ' clear'; });
   });
-  $('enemy').innerHTML = boardHTML(ec, ev);
-  $('enemy').classList.toggle('arm', radarArm);
-  const rl = ph.radarLeft || 0, canRadar = ph.p === 'battle' && !!ph.turn && rl > 0;
-  if (!canRadar) radarArm = false;
-  $('radar').classList.toggle('hidden', !(ph.p === 'battle' || ph.p === 'over') || !(ph.earned > 0));
-  $('radar').disabled = !canRadar;
-  $('radar').classList.toggle('ready', canRadar);
-  $('radar').classList.toggle('on', radarArm);
-  $('rcount').textContent = radarArm ? 'escolha a área' : rl === 1 ? '1 disponível' : rl + ' disponíveis';
-  $('gsize').textContent = `${SIZES[G.sz].nm} · ${R} × ${C}`;
+  $('enemy').innerHTML = boardHTML(ec, ev, badges);
+  const pw = ph.pw || {}, canUse = ph.p === 'battle' && !!ph.turn && !ph.used;
+  if (arm && !(canUse && pw[arm])) { arm = null; armPick = -1; }
+  $('enemy').classList.toggle('arm', !!arm);
+  drawPowers(ph, canUse);
+  $('gsize').textContent = `${SIZES[G.sz].nm} · ${R} × ${C} · ${MODES[G.md]}`;
   $('enemy').classList.toggle('fire', ph.p === 'battle' && !!ph.turn);
   const myTurn = ph.p === 'battle' && !!ph.turn, theirTurn = ph.p === 'battle' && !ph.turn;
   $('oppane').classList.toggle('active', myTurn); $('opbadge').classList.toggle('hidden', !myTurn);
@@ -853,7 +943,7 @@ function render(ph) {
     pill.textContent = ph.turn ? 'sua vez' : 'vez de ' + opN;
     st.textContent = ph.turn ? 'Sua vez: atire!' : `Vez de ${opN}…`;
     if (ph.turn) st.classList.add('go');
-    sub.textContent = radarArm ? 'Toque no mar inimigo para ver uma área 3 × 3 (não gasta a vez).'
+    sub.textContent = arm ? armHelp()
       : ph.turn ? (G.shots.length && ph.myRs.at(-1) && ph.myRs.at(-1) !== 'm' && ph.myRs.length === G.shots.length ? 'Acertou! Joga de novo. ' : '') + `Afundados: ${sunkSet.size} de 5.`
       : (ph.theirShots.length && ph.mine.rs.at(-1) !== 'm' ? `${opN} acertou e joga de novo. ` : '') + `Afundados: ${sunkSet.size} de 5.`;
   } else if (ph.p === 'over') {
@@ -866,17 +956,59 @@ function render(ph) {
   effects(ph, opN);
 }
 
+const POWERS = { radar: 'Radar', sonar: 'Sonar', dbl: 'Míssil duplo', torp: 'Torpedo' };
+function drawPowers(ph, canUse) {
+  const el = $('powers'), list = G.md ? ['radar', 'sonar', 'dbl', 'torp'] : ['radar'];
+  el.classList.toggle('hidden', ph.p !== 'battle');
+  if (ph.p !== 'battle') return;
+  const pw = ph.pw;
+  const note = id => {
+    if (arm === id) return id === 'dbl' && armPick >= 0 ? 'segundo alvo' : 'escolha no mar';
+    if (pw[id] > 0) return ph.used ? 'na próxima vez' : id === 'sonar' && pw[id] > 1 ? pw[id] + ' usos' : 'pronto';
+    if (!G.md) return ph.radarNext ? `em ${ph.radarNext} ${ph.radarNext === 1 ? 'vez' : 'vezes'}` : 'acabou';
+    if (id === 'torp') return G.shots.some(t => t >= 1000) ? 'usado' : 'afunde um navio';
+    if (ph.myT < 3) return 'na sua 3ª vez';
+    return 'usado';
+  };
+  let h = list.map(id => {
+    const ok = canUse && pw[id] > 0;
+    return `<button class="btn pw ${ok ? 'ready' : ''} ${arm === id ? 'on' : ''}" data-p="${id}" ${ok ? '' : 'disabled'}><span class="dish"></span>${POWERS[id]} <small>${esc(note(id))}</small></button>`;
+  }).join('');
+  if (arm === 'sonar' || arm === 'torp') h += `<button class="btn alt pw" data-line="1">${armLine === 'r' ? 'Linha' : 'Coluna'} · trocar</button>`;
+  if (arm) h += `<button class="btn alt pw" data-cancel="1">Cancelar</button>`;
+  el.innerHTML = h;
+}
+function armHelp() {
+  const ln = armLine === 'r' ? 'linha' : 'coluna';
+  if (arm === 'radar') return 'Toque no mar inimigo para ver uma área 3 × 3. Não gasta o tiro.';
+  if (arm === 'sonar') return `Toque numa ${ln} do mar inimigo: mostra quantas casas com navio ela tem. Não gasta o tiro.`;
+  if (arm === 'dbl') return armPick < 0 ? 'Míssil duplo: escolha o primeiro alvo.' : 'Agora escolha o segundo alvo.';
+  return `Toque numa ${ln}: o torpedo entra pela ${armLine === 'r' ? 'esquerda' : 'parte de cima'} e acerta a primeira parte de navio intacta.`;
+}
+
 // Sons, vibração e pop-ups: só reagem ao que mudou desde a última vez.
 let seen = { key: null }, popKey = null;
 function effects(ph, opN) {
   const key = G.code + ':' + G.ep;
   const myN = ph.myRs ? ph.myRs.length : 0, thN = ph.theirShots ? ph.theirShots.length : 0, turn = ph.p === 'battle' && !!ph.turn;
-  const earned = ph.earned || 0, thScans = ph.theirScans ? ph.theirScans.length : 0;
-  if (seen.key !== key) seen = { key, my: myN, th: thN, turn, earned, thScans };
-  if (earned > seen.earned && ph.p === 'battle') setTimeout(() => powerUp(), 650);
+  const avail = ph.p === 'battle' ? Object.keys(ph.pw).filter(k => ph.pw[k] > 0) : [];
+  const thScans = ph.theirScans ? ph.theirScans.length : 0, thSon = ph.theirSonars ? ph.theirSonars.length : 0;
+  const thDbl = ph.thDm >= 0 ? 1 : 0, thTorp = ph.theirShots && ph.theirShots.some(t => t >= 1000) ? 1 : 0;
+  const myAns = ph.o && typeof ph.o.sa === 'string' && ph.o.sa ? ph.o.sa.split(',').length : 0;
+  if (seen.key !== key) seen = { key, my: myN, th: thN, turn, avail, thScans, thSon, thDbl, thTorp, myAns };
+  const fresh = avail.filter(k => !seen.avail.includes(k));
+  if (fresh.length && ph.p === 'battle') setTimeout(() => {
+    if (!G.md) powerUp('Radar carregado!', 'Toque em Radar para ver uma área 3 × 3 do mar inimigo.');
+    else if (fresh.length > 1) powerUp('Poderes liberados!', 'Radar, Sonar e Míssil duplo. Um poder por vez.');
+    else if (fresh[0] === 'torp') powerUp('Torpedo liberado!', 'Acerta a primeira parte de navio intacta da linha que você escolher.');
+  }, 650);
   if (thScans > seen.thScans) toast(`${opN} usou o radar no seu mar!`);
-  seen.earned = earned; seen.thScans = thScans;
-  if (myN > seen.my) { const ch = ph.myRs[myN - 1]; ch === 'm' ? sfx.splash() : sfx.boom(1, ch !== 'h'); }
+  if (thSon > seen.thSon) toast(`${opN} usou o sonar no seu mar!`);
+  if (thDbl > seen.thDbl) toast(`${opN} disparou um míssil duplo!`);
+  if (thTorp > seen.thTorp) toast(`${opN} lançou um torpedo!`);
+  if (myAns > seen.myAns) { const n = +ph.o.sa.split(',')[myAns - 1]; toast(`Sonar: ${n} ${n === 1 ? 'casa' : 'casas'} com navio nessa ${G.sonars[myAns - 1] >= 1100 ? 'coluna' : 'linha'}.`); }
+  Object.assign(seen, { avail, thScans, thSon, thDbl, thTorp, myAns });
+  if (myN > seen.my) { const got = ph.myRs.slice(seen.my, myN); /[a-e]/.test(got) ? sfx.boom(1, true) : /h/.test(got) ? sfx.boom(1) : sfx.splash(); }
   if (thN > seen.th) { const ch = ph.mine.rs[thN - 1]; ch === 'm' ? sfx.splash(.45) : sfx.boom(.55, ch !== 'h'); }
   if (turn && !seen.turn) { setTimeout(sfx.ping, myN > seen.my || thN > seen.th ? 700 : 0); try { navigator.vibrate && navigator.vibrate(120); } catch {} }
   seen.my = myN; seen.th = thN; seen.turn = turn;
@@ -912,8 +1044,8 @@ function modal({ cls = '', kicker = '', title, body = '', stats = null, buttons 
 }
 function closeModal() { $('modal').classList.add('hidden'); }
 let powerTm = null;
-function powerUp() {
-  const el = $('power'); el.classList.remove('hidden', 'show'); void el.offsetWidth; el.classList.add('show');
+function powerUp(title, text) {
+  const el = $('power'); $('ptitle').textContent = title; $('ptext').textContent = text; el.classList.remove('hidden', 'show'); void el.offsetWidth; el.classList.add('show');
   sfx.power(); try { navigator.vibrate && navigator.vibrate([60, 40, 60]); } catch {}
   clearTimeout(powerTm); powerTm = setTimeout(() => el.classList.add('hidden'), 3200);
 }
@@ -946,6 +1078,37 @@ const needName = () => {
 $('nm').value = store.get(LS, 'navi:name') || '';
 let diff = [0, 1, 2].includes(store.get(LS, 'navi:diff')) ? store.get(LS, 'navi:diff') : 1;
 const pickSize = () => diff;
+let modeSel = [0, 1].includes(store.get(LS, 'navi:mode')) ? store.get(LS, 'navi:mode') : 0;
+const pickMode = () => modeSel;
+const drawMode = () => $('mode').querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', String(+b.dataset.m === modeSel)));
+$('mode').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; modeSel = +b.dataset.m; store.set(LS, 'navi:mode', modeSel); drawMode(); });
+drawMode();
+const RULES = `
+<h3>Básico</h3>
+<ul>
+<li>Cada um esconde 5 navios (5, 4, 3, 3 e 2 casas). Eles não podem se encostar, nem na diagonal.</li>
+<li>Na sua vez, toque num quadrado do mar inimigo. <b>Água (×)</b>: a vez passa. <b>Acerto (●)</b>: você joga de novo.</li>
+<li>O navio afunda quando todas as casas dele são atingidas. Vence quem afundar a frota inteira.</li>
+<li>Uma <b>vez</b> é cada vez que o turno chega até você. Tiros extras por acerto não contam como vez nova.</li>
+</ul>
+<h3>Modo Normal</h3>
+<ul><li><b>Radar</b>: carrega na sua 5ª e na sua 10ª vez (no máximo 2 por partida). Mostra uma área 3 × 3: quadrado verde tem navio. Não gasta o tiro.</li></ul>
+<h3>Modo Especial</h3>
+<ul>
+<li>Os poderes liberam na sua <b>3ª vez</b>. Só dá para usar <b>um poder por vez</b>.</li>
+<li><b>Radar</b> (1 uso): área 3 × 3; verde = casa com navio, atingida ou não. Não gasta o tiro.</li>
+<li><b>Sonar</b> (2 usos): escolha uma linha ou coluna; aparece o número de casas com navio nela, contando as já atingidas. Não gasta o tiro.</li>
+<li><b>Míssil duplo</b> (1 uso): dois alvos de uma vez, no lugar do tiro. Se pelo menos um acertar, você joga de novo.</li>
+<li><b>Torpedo</b> (1 uso, libera quando você afunda o primeiro navio): escolha uma linha (entra pela esquerda) ou coluna (entra por cima). Acerta a primeira parte de navio ainda intacta. Se não houver nenhuma, é água e a linha inteira fica marcada como vazia. No lugar do tiro.</li>
+</ul>
+<h3>Exemplos</h3>
+<ul>
+<li>Sonar na linha do meio mostra <b>3</b> e você já acertou 1 casa ali: sobram 2 casas de navio escondidas nessa linha.</li>
+<li>Você acerta um navio e ainda tem a vez: pode usar o radar e depois atirar de novo.</li>
+<li>Torpedo numa coluna onde o primeiro navio de cima já foi atingido: ele passa direto e acerta o próximo navio intacto.</li>
+</ul>`;
+const showRules = () => modal({ kind: 'rules', kicker: 'Como jogar', title: 'Regras', body: `<div class="rules">${RULES}</div>`, buttons: [{ t: 'Entendi' }] });
+$('rules0').onclick = showRules; $('rules1').onclick = showRules;
 const drawDiff = () => $('diff').querySelectorAll('button').forEach(b => b.setAttribute('aria-checked', String(+b.dataset.z === diff)));
 $('diff').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; diff = +b.dataset.z; store.set(LS, 'navi:diff', diff); drawDiff(); });
 drawDiff();
@@ -966,12 +1129,21 @@ $('modal').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.
 $('snd').onclick = () => { sfx.on = !sfx.on; if (sfx.on) sfx.tick(); render(); };
 $('joincode').onkeydown = e => { if (e.key === 'Enter') $('join').click(); };
 $('bot').onclick = () => { if (needName()) return; $('lerr').textContent = ''; newGame('TREINO', true, true); };
-$('radar').onclick = () => { radarArm = !radarArm; render(); };
+$('powers').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  if (b.dataset.line) armLine = armLine === 'r' ? 'c' : 'r';
+  else if (b.dataset.cancel) { arm = null; armPick = -1; }
+  else { arm = arm === b.dataset.p ? null : b.dataset.p; armPick = -1; }
+  render();
+});
 $('enemy').addEventListener('pointerover', e => {
-  if (!radarArm) return;
+  if (!arm || e.pointerType !== 'mouse') return;
   const b = e.target.closest('.cell'), cells = $('enemy').querySelectorAll('.cell');
   cells.forEach(x => x.classList.remove('aim'));
-  if (b) scanSlots(+b.dataset.i).forEach(x => x >= 0 && cells[x].classList.add('aim'));
+  if (!b) return;
+  const i = +b.dataset.i;
+  const area = arm === 'radar' ? scanSlots(i) : arm === 'sonar' || arm === 'torp' ? lineCells(lineTok(i)) : [i, armPick];
+  area.forEach(x => x >= 0 && cells[x].classList.add('aim'));
 });
 $('leave').onclick = leave;
 $('invite').onclick = async () => {
