@@ -82,6 +82,11 @@ input::placeholder{color:rgba(255,255,255,.6)}
 .left .row{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
 .left .sp{display:flex;gap:2px}.left .sp i{width:8px;height:8px;border-radius:2px;background:currentColor}
 .left .sp.gone{opacity:.3}.left .sp.gone i{background:var(--hit)}
+.minis{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;min-height:0}
+.minis:empty{display:none}
+.vessel.mini{position:relative;display:block;width:calc(var(--l) * 20px);height:15px;flex:none;filter:none}
+.vessel.mini.sunk{opacity:.4}
+.vessel.mini.sunk::after{content:'';position:absolute;left:-3px;right:-3px;top:50%;height:2px;background:var(--hit);border-radius:2px}
 .statusbox.mine{background:#fff;color:var(--blue);border-color:#fff;box-shadow:0 0 0 5px rgba(255,255,255,.35),0 24px 60px rgba(240,122,184,.6)}
 .statusbox.mine .sub{color:#4b5fc8}
 .statusbox.theirs{background:rgba(18,26,100,.38)}
@@ -176,10 +181,12 @@ input::placeholder{color:rgba(255,255,255,.6)}
 @media(max-width:820px){.boards.battle #oppane{order:-1}.boards{gap:8px;margin-top:10px}.board{padding:6px;gap:2px;border-radius:16px;max-width:min(100%,calc((100dvh - 270px) / 2 * var(--ar,1.6)))}.pane h2{font-size:15px;margin-bottom:4px}.boards.battle .log{display:none}.boards.battle .fleet{margin-top:6px;gap:4px}.boards.battle .chip{min-height:26px;padding:0 9px;font-size:12px;gap:6px}.boards.battle .pegs i{width:6px;height:6px}.radar{margin-top:6px;min-height:36px}.brand{display:none}.wrap{padding:10px 10px 20px}.statusbox{top:6px;padding:8px 14px}
 .top{flex-wrap:nowrap;margin-bottom:8px}.top>.row:first-child{flex-wrap:nowrap}.top .btn{min-height:34px;padding:0 11px;font-size:13px}
 .conn{font-size:0}.conn::before{margin:0}.code{font-size:12px}.code b{font-size:14px;margin-left:3px}#gsize{display:none}
-.boards.battle #opchips,.pane h2 em{display:none}
-.board{max-width:min(100%,calc((100dvh - 345px) / 2 * var(--ar,1.6)))}.powers{flex-wrap:nowrap;overflow-x:auto;gap:5px;margin-top:6px;scrollbar-width:none}.pw{min-height:32px;padding:0 10px;font-size:12.5px;white-space:nowrap;flex:none;gap:5px}.pw small{display:none}.pw .dish{width:12px;height:12px}.top{flex-direction:column;align-items:stretch;gap:8px;margin-bottom:10px}.top>.row{flex-wrap:nowrap;gap:5px}
-.top>.row:last-child{overflow-x:auto;scrollbar-width:none}.top>.row:last-child .btn{flex:1 0 auto;min-height:34px;padding:0 9px;font-size:12.5px;white-space:nowrap}
-#codebtn{width:100%;justify-content:center}#codebtn b{font-size:24px}
+.pane h2 em{display:none}.minis{gap:7px;margin-top:6px;justify-content:center}.vessel.mini{width:calc(var(--l) * 17px);height:13px}
+.board{max-width:min(100%,calc((100dvh - 345px) / 2 * var(--ar,1.6)))}.powers{flex-wrap:nowrap;overflow-x:auto;gap:5px;margin-top:6px;scrollbar-width:none}.pw{min-height:32px;padding:0 10px;font-size:12.5px;white-space:nowrap;flex:none;gap:5px}.pw small{display:none}.pw .dish{width:12px;height:12px}.top{flex-direction:row;align-items:center;gap:6px;margin-bottom:8px}.top>.row{flex-wrap:nowrap;gap:5px}.top>.row:last-child{flex:1;justify-content:flex-end}
+.top>.row:last-child .btn{min-height:36px;padding:0 10px;font-size:12.5px;white-space:nowrap}
+#me{display:none}.ico{width:36px;padding:0!important;display:inline-grid;place-items:center}.ico svg{width:18px;height:18px}
+#codebtn{padding:4px 4px 4px 9px;gap:6px;border-radius:13px}#codebtn span{font-size:9.5px}#codebtn b{font-size:19px;letter-spacing:.16em;padding:2px 4px 2px 9px;border-radius:9px}
+.conn{position:absolute;left:4px;top:4px}.top{position:relative}
 .left{position:absolute;top:8px;right:12px;font-size:9.5px}.left .sp i{width:6px;height:6px}.left .row{gap:4px;flex-wrap:nowrap}#lobby .hero{grid-template-columns:minmax(0,1fr);min-height:0;gap:28px}.boards{grid-template-columns:minmax(0,1fr)}#lobby .demo{order:-1}.demo .board{transform:none}.board{padding:10px;gap:2px}}
 </style>
 </head>
@@ -241,7 +248,6 @@ input::placeholder{color:rgba(255,255,255,.6)}
         <div class="status" id="status" aria-live="polite">Conectando…</div>
         <div class="sub" id="sub"></div>
       </div>
-      <div class="left hidden" id="left" aria-label="Navios inimigos que faltam"></div>
       <div class="tools" id="endtools"></div>
     </div>
     <div class="boards">
@@ -261,8 +267,8 @@ input::placeholder{color:rgba(255,255,255,.6)}
       <div class="pane" id="oppane">
         <h2>Mar inimigo <span id="optag"></span><em id="opbadge" class="hidden">sua vez</em></h2>
         <div class="board glass" id="enemy"></div>
+        <div class="minis" id="opchips" aria-label="Navios do oponente"></div>
         <div class="powers hidden" id="powers"></div>
-        <div class="fleet" id="opchips"></div>
         <div class="log" id="oplog"></div>
       </div>
     </div>
@@ -866,6 +872,29 @@ function chipsHTML(gone, clickable) {
     return `<${clickable ? 'button' : 'div'} class="chip ${st}" data-k="${k}" title="${n}" aria-label="${n}"><span class="pegs">${'<i></i>'.repeat(L)}</span></${clickable ? 'button' : 'div'}>`;
   }).join('');
 }
+const ICON = {
+  on: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
+  off: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>',
+  help: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.2-2.5 3.8"/><circle cx="12" cy="17.3" r=".6" fill="currentColor"/></svg>',
+};
+// Celular: os dois mares crescem até ocupar toda a altura livre da tela.
+function fitBoards(ph) {
+  const els = [$('enemy'), $('mine')];
+  const battle = ph && (ph.p === 'battle' || ph.p === 'over');
+  if (innerWidth > 820 || !battle) { els.forEach(e => e.style.maxWidth = ''); return; }
+  for (let pass = 0; pass < 2; pass++) {
+    const vh = (window.visualViewport && visualViewport.height) || innerHeight;
+    const g = $('game').getBoundingClientRect(), bottom = g.bottom + parseFloat(getComputedStyle($('game')).paddingBottom || 0);
+    const hs = els.map(e => e.getBoundingClientRect());
+    const fixed = (g.height) - hs[0].height - hs[1].height;
+    const each = (vh - fixed - 16) / 2;
+    els.forEach((e, j) => {
+      const r = hs[j].width / hs[j].height, w = Math.max(200, Math.min(e.parentElement.clientWidth, each * r));
+      e.style.maxWidth = Math.floor(w) + 'px';
+    });
+  }
+}
+addEventListener('resize', () => G && fitBoards(phase()));
 function render(ph) {
   if (!G) return;
   ph = ph || phase();
@@ -881,7 +910,11 @@ function render(ph) {
   $('vsme').textContent = G.nm + ' (você)'; $('vsop').textContent = o ? opN : 'aguardando…';
   $('optag').textContent = o ? opN : '';
   $('me').textContent = 'Você: ' + G.nm;
-  $('snd').textContent = sfx.on ? 'Som' : 'Mudo';
+  const small = innerWidth <= 820;
+  $('snd').classList.toggle('ico', small); $('rules1').classList.toggle('ico', small);
+  $('snd').innerHTML = small ? (sfx.on ? ICON.on : ICON.off) : sfx.on ? 'Som' : 'Mudo';
+  $('snd').setAttribute('aria-label', sfx.on ? 'Som ligado' : 'Som desligado');
+  $('rules1').innerHTML = small ? ICON.help : 'Regras'; $('rules1').setAttribute('aria-label', 'Regras');
   $('snd').setAttribute('aria-pressed', String(sfx.on));
   $('mybadge').textContent = 'vez de ' + opN;
 
@@ -956,10 +989,9 @@ function render(ph) {
   ['rand', 'clear'].forEach(id => $(id).disabled = !!G.rd);
   $('ready').disabled = !complete();
   $('ready').textContent = G.rd ? 'Mudar posições' : 'Pronto!';
-  $('opchips').innerHTML = (ph.p === 'battle' || ph.p === 'over') ? chipsHTML(sunkSet, false) : '';
-  const inBattle = ph.p === 'battle';
-  $('left').classList.toggle('hidden', !inBattle);
-  if (inBattle) $('left').innerHTML = `<span>Faltam ${5 - sunkSet.size} de 5</span><div class="row">${SHIPS.map(([n, L], k) => `<span class="sp ${sunkSet.has(k) ? 'gone' : ''}" title="${n}">${'<i></i>'.repeat(L)}</span>`).join('')}</div>`;
+  $('opchips').innerHTML = (ph.p === 'battle' || ph.p === 'over')
+    ? SHIPS.map(([n, L], k) => `<span class="vessel mini ${sunkSet.has(k) ? 'sunk' : ''}" style="--l:${L}" title="${n}${sunkSet.has(k) ? ' (afundado)' : ''}">${shipSVG(k, true)}</span>`).join('') : '';
+
 
   // logs
   let mylog = '', oplog = '';
@@ -1005,6 +1037,7 @@ function render(ph) {
   $('acc') && ($('acc').onclick = () => rematch(true));
   $('again') && ($('again').onclick = () => rematch(false));
   effects(ph, opN);
+  fitBoards(ph);
 }
 
 const POWERS = { radar: 'Radar', sonar: 'Sonar', dbl: 'Míssil duplo', torp: 'Torpedo' };
@@ -1171,6 +1204,7 @@ $('join').onclick = () => {
   $('lerr').textContent = ''; newGame(s, false);
 };
 $('nm').onkeydown = e => { if (e.key === 'Enter') ($('joincode').value.trim() ? $('join') : $('create')).click(); };
+$('vsme').onclick = () => $('me').click();
 $('me').onclick = () => modal({
   kind: 'name', kicker: 'Nome de usuário', title: 'Como quer ser chamado?',
   body: `<input id="rn" maxlength="16" value="${esc(G.nm)}" aria-label="Nome de usuário" autocomplete="nickname">`,
