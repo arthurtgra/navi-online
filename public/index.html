@@ -493,6 +493,7 @@ function wsTransport(code, onPeers, onConn) {
   return {
     set(s) { last = s; if (ws.readyState === 1) ws.send(JSON.stringify({ t: 'state', s })); },
     close() { closed = true; clearInterval(ping); ws.close(); },
+    kick() { if (closed) return; try { ws.onclose = null; ws.close(); } catch {} delay = 500; onConn('wait'); open(); },
   };
 }
 // Sala por MQTT público (para hospedagem estática, como GitHub Pages).
@@ -512,7 +513,7 @@ function mqttTransport(code, onPeers, onConn, pid) {
   const custom = new URLSearchParams(location.search).get('broker');
   const urls = custom ? [custom] : ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
   const states = new Map();
-  let cli = null, last = null, closed = false, ui = 0, beat = null;
+  let cli = null, last = null, closed = false, ui = 0, beat = null, LIB = null;
   const emit = () => onPeers([...states].map(([peer, s]) => ({ peer, s })));
   const send = () => { if (cli && cli.connected && last) cli.publish(mine, JSON.stringify(last), { qos: 1, retain: true }); };
   function connect(lib) {
@@ -540,10 +541,17 @@ function mqttTransport(code, onPeers, onConn, pid) {
     c.on('offline', () => c === cli && onConn('wait'));
     c.on('close', () => c === cli && !closed && onConn('wait'));
   }
-  loadMqtt().then(connect, () => onConn('off'));
+  loadMqtt().then(lib => { LIB = lib; connect(lib); }, () => onConn('off'));
   beat = setInterval(send, 20000);
   return {
     set(s) { last = s; send(); },
+    // Conexão "zumbi" (celular voltou do bloqueio, rede trocou): abre uma nova e reenvia o estado.
+    kick() {
+      if (closed || !LIB) return;
+      const old = cli; cli = null;
+      if (old) { old.removeAllListeners('connect'); old.removeAllListeners('message'); try { old.end(true); } catch {} }
+      onConn('wait'); connect(LIB);
+    },
     close() {
       closed = true; clearInterval(beat);
       if (cli) { if (cli.connected) cli.publish(mine, '', { qos: 1, retain: true }, () => cli.end()); else cli.end(true); }
@@ -595,7 +603,7 @@ function botTransport(onPeers, onConn) {
 }
 
 // ---------- estado ----------
-let G = null, T = null, peers = [], conn = 'wait', sel = 0, horiz = true, hover = -1, lastSent = '', arm = null, armLine = 'r', armPick = -1;
+let G = null, T = null, peers = [], conn = 'wait', sel = 0, horiz = true, hover = -1, lastSent = '', lastContent = '', changedAt = 0, kickedAt = 0, kicks = 0, hiddenAt = 0, arm = null, armLine = 'r', armPick = -1;
 const mode = () => (window.claude && window.claude.use) ? 'claude'
   : (/\.workers\.dev$/.test(location.hostname) || new URLSearchParams(location.search).has('ws')) ? 'ws' : 'mqtt';
 
@@ -605,7 +613,7 @@ function newGame(code, bot, host) {
     : { code, bot, host: !!host, sz: pickSize(), md: pickMode(), pid: uid(), seed: Math.random(), ep: 0, fleet: [null, null, null, null, null], rd: 0, shots: [], scans: [], sonars: [], dm: -1, pu: -1, op: null };
   setSize(G.sz); arm = null; armPick = -1;
   G.nm = cleanName($('nm').value) || G.nm || 'Capitão';
-  sel = G.fleet.findIndex(p => !p); peers = []; lastSent = ''; conn = 'wait';
+  sel = G.fleet.findIndex(p => !p); peers = []; lastSent = ''; lastContent = ''; conn = 'wait';
   const onPeers = list => { peers = list; tick(); };
   const onConn = c => { conn = c; render(); };
   const md = mode();
@@ -672,7 +680,9 @@ function publish(ph) {
     const ti = ph.theirShots.findIndex(t => t >= 1000); if (ti >= 0) tp = ph.mine.cells[ti];
     if (ph.p === 'over') fl = G.fleet.map(packP);
   }
-  const s = { v: 3, pid: G.pid, seed: G.seed, ep: G.ep, sz: G.sz, host: G.host ? 1 : 0, nm: G.nm, rd: G.rd, op: G.op, sh: enc(G.shots), rs, sk, fl, rad: enc(G.scans), rr, md: G.md, so: enc(G.sonars), dm: G.dm, sa, tp };
+  const content = JSON.stringify([G.ep, G.sz, G.md, G.nm, G.rd, G.op, G.shots, G.scans, G.sonars, G.dm, rs, sk, fl, rr, sa, tp]);
+  if (content !== lastContent) { lastContent = content; G.n = (G.n || 0) + 1; changedAt = Date.now(); }
+  const s = { n: G.n, ak: o && Number.isInteger(o.n) ? o.n : 0, v: 3, pid: G.pid, seed: G.seed, ep: G.ep, sz: G.sz, host: G.host ? 1 : 0, nm: G.nm, rd: G.rd, op: G.op, sh: enc(G.shots), rs, sk, fl, rad: enc(G.scans), rr, md: G.md, so: enc(G.sonars), dm: G.dm, sa, tp };
   const out = JSON.stringify(s);
   if (!G.bot) store.set(SS, 'navi:g:' + G.code, G);
   if (out === lastSent) return;
@@ -692,6 +702,19 @@ function tick() {
   publish(ph);
   render(ph);
 }
+
+// Vigia: se o oponente não confirmou minha última jogada em alguns segundos, reconecta e reenvia.
+setInterval(() => {
+  if (!G || !T || !T.kick || G.bot) return;
+  const o = opp(), now = Date.now();
+  if (!o || !Number.isInteger(o.ak) || o.ak >= G.n) { kicks = 0; return; }
+  if (now - changedAt > 4000 && now - kickedAt > Math.min(7000 * 2 ** kicks, 60000)) { kickedAt = now; kicks++; T.kick(); }
+}, 1500);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hiddenAt = Date.now(); return; }
+  if (G && T && T.kick && !G.bot && Date.now() - hiddenAt > 2500) { kickedAt = Date.now(); T.kick(); }
+});
+addEventListener('online', () => { if (G && T && T.kick && !G.bot) { kickedAt = Date.now(); T.kick(); } });
 
 // ---------- ações ----------
 function anchor(i, k, h) {
